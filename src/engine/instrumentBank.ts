@@ -107,14 +107,17 @@ interface LoadJob {
 export class SmplrInstrumentBank implements InstrumentBank {
   readonly name: string;
   private readonly palette: SoundPalette;
+  private readonly enableAir: boolean;
   private instances = new Map<string, SampleInstrument>();
   private layerMap = new Map<
     LayerName,
     { primary: SampleInstrument; secondary?: SampleInstrument }
   >();
+  private airInstrument?: SampleInstrument;
 
-  constructor(palette: SoundPalette = "cinematic_orchestra") {
+  constructor(palette: SoundPalette = "cinematic_orchestra", enableAir = false) {
     this.palette = palette;
+    this.enableAir = enableAir;
     this.name = `Curated Bank (${palette})`;
   }
 
@@ -336,6 +339,17 @@ export class SmplrInstrumentBank implements InstrumentBank {
       },
     ];
 
+    if (this.enableAir) {
+      loadQueue.push({
+        layer: "pizzicato",
+        slot: "secondary",
+        label: p === "modern_tech" ? "vibraphone (air)" : "celesta (air)",
+        create: (dest) =>
+          mkSf(p === "modern_tech" ? "vibraphone" : "celesta", dest),
+        fallback: (dest) => mkSf("marimba", dest),
+      });
+    }
+
     const totalCount = loadQueue.length;
     let loadedCount = 0;
 
@@ -355,11 +369,21 @@ export class SmplrInstrumentBank implements InstrumentBank {
           try {
             const inst = job.create(dest);
             await inst.load;
-            this.assignInstrument(job.layer, job.slot, inst);
+            if (job.label.endsWith("(air)")) {
+              this.airInstrument = inst;
+              this.instances.set("air:primary", inst);
+            } else {
+              this.assignInstrument(job.layer, job.slot, inst);
+            }
           } catch {
             const fb = job.fallback(dest);
             await fb.load;
-            this.assignInstrument(job.layer, job.slot, fb);
+            if (job.label.endsWith("(air)")) {
+              this.airInstrument = fb;
+              this.instances.set("air:primary", fb);
+            } else {
+              this.assignInstrument(job.layer, job.slot, fb);
+            }
           }
           loadedCount++;
           onProgress?.({
@@ -410,6 +434,22 @@ export class SmplrInstrumentBank implements InstrumentBank {
       variant === "secondary" && pair.secondary ? pair.secondary : pair.primary;
     const midiVel = Math.max(1, Math.min(127, Math.round(velocity * 127)));
     target.start({
+      note,
+      time,
+      duration,
+      velocity: midiVel,
+    });
+  }
+
+  playAirNote(
+    note: string | number,
+    time: number,
+    duration: number,
+    velocity: number
+  ): void {
+    if (!this.airInstrument) return;
+    const midiVel = Math.max(1, Math.min(127, Math.round(velocity * 127)));
+    this.airInstrument.start({
       note,
       time,
       duration,

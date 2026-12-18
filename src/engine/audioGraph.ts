@@ -3,6 +3,7 @@ import {
   type ArrangedScore,
   type LayerName,
   type MixerMap,
+  type SoundPalette,
   type TransitionEvent,
 } from "./types";
 
@@ -267,13 +268,14 @@ function createAnalogWarmthCurve(drive: number): Float32Array<ArrayBuffer> {
 }
 
 /**
- * Procedurally generate a stereo-widened, RMS-normalized Concert Hall IR (~2.4s decay)
- * with 22ms pre-delay for clarity.
+ * Procedurally generate a stereo-widened, RMS-normalized Impulse Response
+ * with early-reflection taps and palette-aware room sizing (inspired by reverbGen).
  */
 export function createConcertHallIR(
   context: BaseAudioContext,
   durationSec = 2.4,
-  decayRate = 2.6
+  decayRate = 2.6,
+  preDelaySec = 0.022
 ): AudioBuffer {
   const sampleRate = context.sampleRate;
   const length = Math.floor(sampleRate * durationSec);
@@ -281,7 +283,14 @@ export function createConcertHallIR(
   const left = impulse.getChannelData(0);
   const right = impulse.getChannelData(1);
 
-  const preDelaySamples = Math.floor(sampleRate * 0.022);
+  const preDelaySamples = Math.floor(sampleRate * preDelaySec);
+  // Discrete early-reflection taps (in seconds) for natural room width
+  const earlyTaps = [
+    { delay: preDelaySec * 0.7, gainL: 0.32, gainR: 0.14 },
+    { delay: preDelaySec * 1.15, gainL: 0.12, gainR: 0.28 },
+    { delay: preDelaySec * 1.65, gainL: 0.2, gainR: 0.18 },
+  ];
+
   let lpL = 0;
   let lpR = 0;
   let sumSq = 0;
@@ -310,6 +319,15 @@ export function createConcertHallIR(
     sumSq += sL * sL + sR * sR;
   }
 
+  for (const tap of earlyTaps) {
+    const idx = Math.floor(tap.delay * sampleRate);
+    if (idx > 0 && idx < length) {
+      left[idx] += tap.gainL;
+      right[idx] += tap.gainR;
+      sumSq += tap.gainL * tap.gainL + tap.gainR * tap.gainR;
+    }
+  }
+
   const rms = Math.sqrt(sumSq / (length * 2));
   const normGain = rms > 0 ? 0.04 / rms : 1;
   for (let i = 0; i < length; i++) {
@@ -327,7 +345,8 @@ export function createConcertHallIR(
 export function createOrchestralGraph(
   context: BaseAudioContext,
   reverbMix = 0.45,
-  withAnalysers = true
+  withAnalysers = true,
+  palette: SoundPalette = "cinematic_orchestra"
 ): OrchestralGraph {
   const orchestralBus = context.createGain();
   orchestralBus.gain.value = 0.88;
@@ -345,7 +364,10 @@ export function createOrchestralGraph(
   reverbLpf.frequency.value = 6500;
 
   const convolver = context.createConvolver();
-  convolver.buffer = createConcertHallIR(context);
+  const isTightSpace = palette === "modern_tech" || palette === "indie_editorial";
+  convolver.buffer = isTightSpace
+    ? createConcertHallIR(context, 1.55, 3.1, 0.014)
+    : createConcertHallIR(context, 2.45, 2.5, 0.024);
 
   const reverbWetGain = context.createGain();
   reverbWetGain.gain.value = Math.max(0, Math.min(1, reverbMix)) * 0.55;
@@ -362,10 +384,12 @@ export function createOrchestralGraph(
   masterCompressor.release.value = 0.18;
 
   // Sub-bass warmth + Low-mid mud cut + Air clarity
+  // For modern_tech, tilt away from sub-bass dominance and lift upper presence
+  const isModernTech = palette === "modern_tech";
   const lowWarmth = context.createBiquadFilter();
   lowWarmth.type = "lowshelf";
-  lowWarmth.frequency.value = 75;
-  lowWarmth.gain.value = 2.5;
+  lowWarmth.frequency.value = isModernTech ? 90 : 75;
+  lowWarmth.gain.value = isModernTech ? -3.5 : 2.5;
 
   const mudDip = context.createBiquadFilter();
   mudDip.type = "peaking";
@@ -375,8 +399,8 @@ export function createOrchestralGraph(
 
   const airShelf = context.createBiquadFilter();
   airShelf.type = "highshelf";
-  airShelf.frequency.value = 6200;
-  airShelf.gain.value = 3.5;
+  airShelf.frequency.value = isModernTech ? 3200 : 6200;
+  airShelf.gain.value = isModernTech ? 5.5 : 3.5;
 
   // Makeup gain targeting -14 to -15.5 LUFS web-video loudness
   const makeupGain = context.createGain();

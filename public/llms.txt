@@ -1,10 +1,11 @@
 # Orchestra Music Engine
 
-> Offline, 100% API-free Web Audio orchestra and motion-graphic music engine for developers and AI coding agents.
+> Zero API keys and zero LLM calls; sample libraries download once on the first render and are cached locally under `.cache/soundfonts/`.
 
 - Website: https://aliqatary07-design.github.io/orchestra-music-engine/
 - Studio DAW: https://aliqatary07-design.github.io/orchestra-music-engine/studio.html
 - Repository: https://github.com/aliqatary07-design/orchestra-music-engine
+- Schema: ScorePlan.schema.json
 - Release: v1.0.0 (MIT License)
 - Last Updated: 2026-12-18
 

@@ -28,6 +28,8 @@ export interface HeadlessRenderOptions {
   tailSec?: number;
   seed?: number;
   palette?: SoundPalette;
+  brightness?: number;
+  strict?: boolean;
   soloLayer?: string;
 }
 
@@ -63,13 +65,14 @@ declare global {
 }
 
 window.__renderScoreToWav = async (rawPlan, options = {}) => {
-  const plan = sanitizeScorePlan(rawPlan);
+  const plan = sanitizeScorePlan(rawPlan, { strict: options.strict });
   const settings: EngineSettings = {
     reverbMix: options.reverbMix ?? 0.45,
     humanization: options.humanization ?? 0.85,
     tempoOverride: options.tempoOverride ?? null,
     seed: options.seed ?? 42,
     palette: options.palette ?? "cinematic_orchestra",
+    brightness: options.brightness ?? 0,
   };
   const mixer = createDefaultMixer();
   if (options.soloLayer && options.soloLayer in mixer) {

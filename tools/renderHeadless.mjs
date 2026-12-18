@@ -23,18 +23,48 @@ const MIME_TYPES = {
   ".wav": "audio/wav",
 };
 
+const HEADLESS_FALLBACK_HTML = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Orchestra Engine Headless Renderer</title>
+  </head>
+  <body>
+    <script type="module" src="./headless.js"></script>
+  </body>
+</html>
+`;
+
 function ensureDistBuilt() {
   const headlessHtml = path.join(DIST_DIR, "headless.html");
   if (fs.existsSync(headlessHtml)) return;
   console.error("[headless] dist/headless.html missing — running npm run build once...");
-  const res = spawnSync(
-    process.platform === "win32" ? "npm.cmd" : "npm",
-    ["run", "build"],
-    { cwd: ROOT_DIR, stdio: "inherit" }
-  );
-  if (res.status !== 0 || !fs.existsSync(headlessHtml)) {
-    throw new Error(`Failed to build ${headlessHtml}. Run "npm run build" manually.`);
+  const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+  const res = spawnSync(npmCmd, ["run", "build"], {
+    cwd: ROOT_DIR,
+    stdio: "inherit",
+  });
+  if (res.status === 0 && fs.existsSync(headlessHtml)) {
+    return;
   }
+
+  console.error(
+    "[headless] npm run build did not produce dist/headless.html — running build:headless (esbuild fallback)..."
+  );
+  const fallbackRes = spawnSync(npmCmd, ["run", "build:headless"], {
+    cwd: ROOT_DIR,
+    stdio: "inherit",
+  });
+  const headlessJs = path.join(DIST_DIR, "headless.js");
+  if (fallbackRes.status === 0 && fs.existsSync(headlessJs)) {
+    fs.mkdirSync(DIST_DIR, { recursive: true });
+    fs.writeFileSync(headlessHtml, HEADLESS_FALLBACK_HTML, "utf8");
+    return;
+  }
+
+  throw new Error(
+    `Failed to build ${headlessHtml} via both "npm run build" and "npm run build:headless".`
+  );
 }
 
 function resolveBrowserLaunchOptions() {
@@ -192,6 +222,11 @@ export async function renderBatchHeadless(jobs) {
     browser = await chromium.launch(launchOptions);
     const context = await browser.newContext();
     const page = await context.newPage();
+    page.on("console", (msg) => {
+      if (msg.type() === "warning") {
+        console.error(msg.text());
+      }
+    });
 
     await attachSoundfontCacheRoute(page, port);
 

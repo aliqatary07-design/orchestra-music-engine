@@ -1,4 +1,11 @@
 import { Chord, Note, Scale } from "@tonaljs/tonal";
+import { colorizeChord, getAccompanimentPattern } from "./harmonyLibrary";
+import {
+  getLightPercPatterns,
+  getOstinatoPattern,
+  getPhraseMotif,
+  type MotifStep,
+} from "./patternEngine";
 import {
   ALL_LAYERS,
   type ArrangedNote,
@@ -394,13 +401,6 @@ function pickScaleToneNear(
  * Generate a cohesive 4-note rhythmic/melodic motif (beat offsets + scale-step offsets)
  * that repeats, transposes over chords, and evolves across A / A' / B / A'' phrasing.
  */
-interface MotifStep {
-  beat: number;
-  degreeOffset: number; // relative to chord voicing index
-  durBeats: number;
-  accent: number;
-}
-
 function generateMotif(rand: () => number, commercial: boolean): MotifStep[] {
   if (commercial) {
     // Syncopated modern commercial hook (e.g. 0, 0.75, 1.5, 2.5, 3.0)
@@ -537,13 +537,14 @@ export function arrangeScore(
       (nextSection.transition === "impact" || nextSection.transition === "riser") &&
       Math.abs(nextSection.sec - (barStart + barSec)) < barSec * 0.6;
 
-    const chordSymbol = resolveBarChordSymbol(
+    const rawChordSymbol = resolveBarChordSymbol(
       plan,
       bar,
       totalBars,
       tension,
       Boolean(nextIsImpact)
     );
+    const chordSymbol = colorizeChord(rawChordSymbol, bar, tension, energy);
     const chord = parseChord(chordSymbol, plan.key);
 
     chordEvents.push({
@@ -661,39 +662,52 @@ export function arrangeScore(
           });
         }
 
-        const activeMotif =
-          phrasePos === 2
-            ? motif
-                .filter((_, idx) => idx !== 1) // Tasteful breathing rest in B bar
-                .map((m) => ({ ...m, degreeOffset: (m.degreeOffset + 1) % 4 }))
-            : motif;
-
-        for (const step of activeMotif) {
-          const t = barStart + step.beat * beatSec;
-          if (t >= barStart + maxBarRelease) break;
-          let midi = pianoVoicing[step.degreeOffset % pianoVoicing.length];
-          if (phrasePos === 3 && step.beat >= 2.5) {
-            midi = pickScaleToneNear(
-              scaleNotes,
-              midi + 2,
-              60,
-              86,
-              chord.pitchClasses
-            );
+        if (motion === "flowing" && !activeLayers.has("cello")) {
+          const accomSteps = getAccompanimentPattern(motion, isCommercial, bar);
+          for (const step of accomSteps) {
+            const t = barStart + step.beat * beatSec;
+            if (t >= barStart + maxBarRelease) break;
+            const midi = pianoVoicing[step.voiceIndex % pianoVoicing.length];
+            notes.push({
+              layer: "piano",
+              note: Note.fromMidi(midi) || "C4",
+              time: t,
+              duration: Math.min(step.durBeats * beatSec * 1.25, barStart + maxBarRelease - t),
+              velocity: (0.42 + energy * 0.3) * step.velScale,
+              beatPosition: step.beat,
+            });
           }
-          // Crisp rhythmic articulation at fast BPM (>=115), warm sustain pedal at slower tempos
-          const legatoDur =
-            bpm >= 115
-              ? Math.max(0.14, step.durBeats * beatSec * 0.88)
-              : Math.max(step.durBeats * beatSec * 1.45, beatSec * 0.95);
-          notes.push({
-            layer: "piano",
-            note: Note.fromMidi(midi) || "C4",
-            time: t,
-            duration: Math.min(legatoDur, barStart + maxBarRelease - t),
-            velocity: (0.45 + energy * 0.34) * step.accent,
-            beatPosition: step.beat,
-          });
+        } else {
+          const activeMotif = getPhraseMotif(motif, bar, energy);
+
+          for (const step of activeMotif) {
+            const t = barStart + step.beat * beatSec;
+            if (t >= barStart + maxBarRelease) break;
+            const baseIdx = ((step.degreeOffset % pianoVoicing.length) + pianoVoicing.length) % pianoVoicing.length;
+            let midi = pianoVoicing[baseIdx];
+            if (phrasePos === 3 && step.beat >= 2.5) {
+              midi = pickScaleToneNear(
+                scaleNotes,
+                midi + 2,
+                60,
+                86,
+                chord.pitchClasses
+              );
+            }
+            // Crisp rhythmic articulation at fast BPM (>=115), warm sustain pedal at slower tempos
+            const legatoDur =
+              bpm >= 115
+                ? Math.max(0.14, step.durBeats * beatSec * 0.88)
+                : Math.max(step.durBeats * beatSec * 1.45, beatSec * 0.95);
+            notes.push({
+              layer: "piano",
+              note: Note.fromMidi(midi) || "C4",
+              time: t,
+              duration: Math.min(legatoDur, barStart + maxBarRelease - t),
+              velocity: (0.45 + energy * 0.34) * step.accent,
+              beatPosition: step.beat,
+            });
+          }
         }
       }
     }
@@ -795,14 +809,8 @@ export function arrangeScore(
       });
     }
 
-    // 5. OSTINATO STRINGS: Cap at 8ths for bpm >= 115 so slow string attacks never smear
+    // 5. OSTINATO STRINGS: Euclidean & pattern-driven grid (capped at 8ths for bpm >= 115)
     if (activeLayers.has("ostinato_strings") && !isLastBar) {
-      const use16ths =
-        bpm < 115 && (energy > 0.75 || tension > 0.72) && motion === "driving";
-      const subdiv = use16ths ? 4 : 2;
-      const stepSec = beatSec / subdiv;
-      const totalSteps = Math.floor(maxBarRelease / stepSec);
-
       const ostiVoicing = voiceLeadChord(
         chord.pitchClasses,
         null,
@@ -811,21 +819,27 @@ export function arrangeScore(
         3
       );
 
-      for (let s = 0; s < totalSteps; s++) {
-        const t = barStart + s * stepSec;
-        if (t >= barStart + maxBarRelease) break;
+      const rawHits = getOstinatoPattern(motion, energy, bar);
+      // Cap minimum spacing at 8th notes when bpm >= 115 so slow string attacks never smear
+      const minBeatSpacing = bpm >= 115 ? 0.45 : 0.2;
+      let lastHitBeat = -1;
+
+      rawHits.forEach((hit, s) => {
+        if (hit.beat - lastHitBeat < minBeatSpacing && lastHitBeat >= 0) return;
+        lastHitBeat = hit.beat;
+        const t = barStart + hit.beat * beatSec;
+        if (t >= barStart + maxBarRelease) return;
         const idx = phrasePos < 2 ? s % 2 : (s + 1) % ostiVoicing.length;
         const pitch = ostiVoicing[idx % ostiVoicing.length];
-        const isBeat = s % subdiv === 0;
         notes.push({
           layer: "ostinato_strings",
           note: Note.fromMidi(pitch) || "G3",
           time: t,
-          duration: stepSec * (bpm >= 115 ? 0.78 : 0.92),
-          velocity: (isBeat ? 0.58 : 0.42) + energy * 0.25,
-          beatPosition: (s / subdiv) % 4,
+          duration: Math.max(0.12, hit.durBeats * beatSec * (bpm >= 115 ? 0.82 : 0.94)),
+          velocity: Math.min(1.0, (0.44 + energy * 0.28) * hit.accent),
+          beatPosition: hit.beat,
         });
-      }
+      });
     }
 
     // 6. FULL STRINGS: Wide upper register pads (C4-C6, MIDI 60-84)
@@ -956,40 +970,35 @@ export function arrangeScore(
       }
     }
 
-    // 8. LIGHT PERC: Crisp DrumMachine groove (kick C2=36, snare D2=38, hihat F#2=42, open A#2=46)
+    // 8. LIGHT PERC: Euclidean & pattern-driven DrumMachine groove (kick C2=36, snare D2=38, hihat F#2=42, open A#2=46)
     if (activeLayers.has("light_perc") && !isLastBar) {
-      // Closed hi-hats on 8ths with phrase-varied accents & open hat lift on even bars
-      for (let s = 0; s < 8; s++) {
-        const b = s * 0.5;
-        const t = barStart + b * beatSec;
-        if (t >= barStart + maxBarRelease) break;
-        const isOpenLift = phrasePos % 2 === 1 && s === 7;
-        const hatVel =
-          (s % 2 === 0 ? 0.55 : 0.32 + ((s + phrasePos) % 3) * 0.04) +
-          energy * 0.2;
+      const { hats, accents } = getLightPercPatterns(motion, energy, isCommercial, bar);
+
+      hats.forEach((hit, idx) => {
+        const t = barStart + hit.beat * beatSec;
+        if (t >= barStart + maxBarRelease) return;
+        const isOpenLift = phrasePos % 2 === 1 && idx === hats.length - 1 && energy > 0.45;
         notes.push({
           layer: "light_perc",
           note: isOpenLift ? "A#2" : "F#2",
           time: t,
-          duration: beatSec * (isOpenLift ? 0.45 : 0.25),
-          velocity: hatVel,
-          beatPosition: b,
+          duration: beatSec * (isOpenLift ? 0.45 : 0.24),
+          velocity: Math.min(1.0, (0.34 + energy * 0.22) * hit.accent),
+          beatPosition: hit.beat,
         });
-      }
+      });
 
-      // Snare/rim backbeat on 2 & 4 (plus fill on beat 3.5-4 before impact)
-      [1, 3].forEach((b) => {
-        const t = barStart + b * beatSec;
-        if (t < barStart + maxBarRelease) {
-          notes.push({
-            layer: "light_perc",
-            note: "D2",
-            time: t,
-            duration: beatSec * 0.35,
-            velocity: 0.52 + energy * 0.28,
-            beatPosition: b,
-          });
-        }
+      accents.forEach((hit) => {
+        const t = barStart + hit.beat * beatSec;
+        if (t >= barStart + maxBarRelease) return;
+        notes.push({
+          layer: "light_perc",
+          note: "D2",
+          time: t,
+          duration: beatSec * 0.34,
+          velocity: Math.min(1.0, (0.48 + energy * 0.28) * hit.accent),
+          beatPosition: hit.beat,
+        });
       });
 
       if (nextIsImpact) {

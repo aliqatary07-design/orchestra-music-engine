@@ -103,6 +103,7 @@ server.registerTool(
           "dark_hybrid",
         ])
         .optional(),
+      brightness: z.number().min(0).max(1).optional(),
       format: z.enum(["wav", "mp3"]).optional(),
       output_path: z.string().optional(),
       return_embed_snippet: z.boolean().optional(),
@@ -125,6 +126,7 @@ server.registerTool(
       tailSec: params.tail_sec ?? 3.0,
       seed: params.seed ?? 42,
       palette: params.palette ?? "cinematic_orchestra",
+      brightness: params.brightness ?? 0,
     });
 
     const requestedFormat = params.format ?? "wav";

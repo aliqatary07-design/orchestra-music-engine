@@ -1,0 +1,30 @@
+# Orchestra Music Engine
+
+> Zero API keys and zero LLM calls; sample libraries download once on the first render and are cached locally under `.cache/soundfonts/`.
+
+- Website: https://aliqatary07-design.github.io/orchestra-music-engine/
+- Studio DAW: https://aliqatary07-design.github.io/orchestra-music-engine/studio.html
+- Repository: https://github.com/aliqatary07-design/orchestra-music-engine
+- Schema: ScorePlan.schema.json
+- Release: v1.0.0 (MIT License)
+- Last Updated: 2026-12-18
+
+## Core Architecture
+Orchestra Music Engine separates Musical Direction (a compact ~180-token ScorePlan JSON) from Orchestral Performance (a deterministic Web Audio engine using real sampled instruments—zero raw oscillators for musical parts).
+
+- Tempo range: 60–150 BPM
+- Duration range: 15–180 seconds
+- Mastering: Early Reflections (11–31 ms), per-bar expressionGain swells, tanh analog warmth, -2.0 dB brickwall limiter (<= -1.0 dBTP)
+- 3-Row Depth Staging:
+  - Front Row (24–26 ms): piano, cello, pizzicato, light_perc
+  - Mid Row (16 ms): full_strings, ostinato_strings, woodwinds
+  - Back Row (6–8 ms): brass, choir, epic_drums
+- SATB Choir (`voiceLeadSATB`): Bass (E2–E4), Tenor (C3–G4), Alto (F3–D5), Soprano (C4–A5), no voice crossing, contrary outer-voice motion, `voice_oohs` -> `choir_aahs` transition at energy >= 0.45.
+
+## Sound Palettes & Presets
+- Palettes: `cinematic_orchestra`, `modern_tech`, `indie_editorial`, `dark_hybrid`
+- Presets: `tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `epic_reveal`, `drama`, `suspense`, `fast_action`, `mystery`, `emotional_climax`
+
+## CLI & MCP Usage
+- CLI: `npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --out test_out/track.wav --embed-js test_out/embed.js`
+- MCP: `npm run music:mcp` (`list_presets`, `generate_music`)

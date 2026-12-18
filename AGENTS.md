@@ -8,7 +8,7 @@ You are the Musical Director for this offline, API-free Web Audio orchestra and 
 3. **No external LLM APIs or API keys.** Everything runs locally and deterministically.
 
 ## Workflow
-1. Match the user's video scene timings to a compact musical plan (BPM `60–150`, key, 4–8 chords, timeline sections with `sec`, `energy`, `tension`, `layers`, `motion`, `transition`) following the orchestration & rhythm rules in `MUSICAL_RULES.md` (Four-Layer Rule, bar-synced sections, zero empty-bar silences, Call & Response) or pick a built-in preset (`tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `suspense`, `drama`, `epic_reveal`, `fast_action`, `mystery`, `emotional_climax`).
+1. Match the user's video scene timings to a compact musical plan conforming to [ScorePlan.schema.json](ScorePlan.schema.json) (BPM `60–150`, key, 4–8 chords, timeline sections with `sec`, `energy`, `tension`, `layers`, `motion`, `transition`) following the orchestration & rhythm rules in `MUSICAL_RULES.md` (Four-Layer Rule, bar-synced sections, zero empty-bar silences, Call & Response) or pick a built-in preset (`tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `suspense`, `drama`, `epic_reveal`, `fast_action`, `mystery`, `emotional_climax`).
 2. Render headlessly via CLI or MCP:
    - CLI: `npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --out test_out/track.wav --embed-js test_out/embed.js`
    - MCP: call `list_presets` then `generate_music`.

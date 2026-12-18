@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
 import { analyzeWavFile } from "./analyzeWav.mjs";
@@ -60,6 +61,8 @@ async function main() {
   const tailSec = args.tail !== undefined ? Number(args.tail) : 3.0;
   const seed = args.seed !== undefined ? Math.round(Number(args.seed)) : 42;
   const palette = args.palette || "cinematic_orchestra";
+  const brightness = args.brightness !== undefined ? Number(args.brightness) : 0;
+  const strict = Boolean(args.strict);
   const requestedFormat = (args.format || "wav").toLowerCase();
 
   console.error(
@@ -72,6 +75,8 @@ async function main() {
     tailSec,
     seed,
     palette,
+    brightness,
+    strict,
   });
 
   let finalFormat = "wav";

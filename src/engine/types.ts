@@ -108,6 +108,7 @@ export interface EngineSettings {
   tempoOverride: number | null; // null = use ScorePlan.bpm
   seed?: number; // Deterministic PRNG seed
   palette?: SoundPalette; // Curated instrument timbre palette
+  brightness?: number; // 0..1 optional air/shimmer layer (vibraphone/marimba)
 }
 
 export type PlaybackStatus = "stopped" | "playing" | "paused";

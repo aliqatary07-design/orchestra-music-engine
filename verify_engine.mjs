@@ -72,13 +72,17 @@ try {
     assert.ok(fastArranged.notes.length > 0, `${preset.id}: tempo override failed`);
   }
 
-  // Edge case sanitizeScorePlan check
+  // Edge case sanitizeScorePlan check: clamping numeric ranges + rejecting invalid enums
   const edge = sanitizeScorePlan({
     title: "  Edge  ",
+    mood: "drama",
+    key: "Am",
     bpm: 300,
     durationSec: 5,
-    chords: ["Am"],
-    timeline: [{ sec: 2, energy: 2, tension: -1, layers: ["invalid", "cello"] }],
+    chords: ["Am", "F", "C", "G"],
+    timeline: [
+      { sec: 2, energy: 2, tension: -1, layers: ["cello"], motion: "flowing" },
+    ],
   });
   assert.equal(edge.bpm, 150);
   assert.equal(edge.durationSec, 15);
@@ -86,6 +90,33 @@ try {
   assert.equal(edge.timeline[0].energy, 1);
   assert.equal(edge.timeline[0].tension, 0);
   assert.deepEqual(edge.timeline[0].layers, ["cello"]);
+
+  assert.throws(
+    () =>
+      sanitizeScorePlan({
+        title: "Bad Motion",
+        mood: "drama",
+        key: "Am",
+        bpm: 100,
+        durationSec: 30,
+        chords: ["Am", "F", "C", "G"],
+        timeline: [{ sec: 0, energy: 0.5, tension: 0.5, layers: ["piano"], motion: "gentle" }],
+      }),
+    /motion/i
+  );
+  assert.throws(
+    () =>
+      sanitizeScorePlan({
+        title: "Bad Layer",
+        mood: "drama",
+        key: "Am",
+        bpm: 100,
+        durationSec: 30,
+        chords: ["Am", "F", "C", "G"],
+        timeline: [{ sec: 0, energy: 0.5, tension: 0.5, layers: ["invalid"], motion: "pulse" }],
+      }),
+    /layers/i
+  );
 
   // Verify audioBufferToWav16 header & clamping
   const sampleRate = 44100;

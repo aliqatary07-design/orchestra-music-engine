@@ -4,10 +4,10 @@
 
 # Orchestra Music Engine
 
-**Offline, 100% API-free Web Audio orchestra & motion-graphic music engine for developers and AI coding agents.**
+**Zero API keys and zero LLM calls — deterministic Web Audio orchestra & motion-graphic music engine for developers and AI coding agents. Sample libraries download once on the first render and are cached locally.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
-[![API-Free](https://img.shields.io/badge/API--Free-100%25_Local-10b981?style=for-the-badge)](#)
+[![API-Free](https://img.shields.io/badge/API--Free-No_LLM_Calls-10b981?style=for-the-badge)](#)
 [![MCP Ready](https://img.shields.io/badge/MCP-Stdio_Server-38bdf8?style=for-the-badge)](#mcp-server-setup)
 [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-a855f7?style=for-the-badge)](https://github.com/aliqatary07-design/orchestra-music-engine/releases/tag/v1.0.0)
 
@@ -50,13 +50,31 @@ Listen directly to tracks rendered 100% locally via `npm run music:render`:
 
 ---
 
+## Requirements
+
+- **Node.js 20+**
+- **Chrome or Chromium binary** for headless Web Audio rendering: run `npx playwright install chromium`, or ensure a system browser such as `/usr/bin/google-chrome` is installed.
+- **`ffmpeg`** (optional, only needed for `--format mp3` output; WAV works without it).
+
+---
+
 ## Quickstart
+
+Run `npm run build` before the first render so `dist/headless.html` is built (if Vite fails on a constrained environment, `renderHeadless` automatically falls back to `npm run build:headless` via `esbuild`).
 
 ```bash
 npm install
 npm run build
 npm run music:render -- --list-presets
 npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --palette modern_tech --seed 42 --analyze --out test_out/track.wav --embed-js test_out/embed.js
+```
+
+### Valid ScorePlan Example
+
+See [ScorePlan.schema.json](ScorePlan.schema.json) for the full JSON Schema (2020-12). Here is a valid `ScorePlan` verified to render:
+
+```json
+{"title":"Q-TRADE Session Bed","mood":"uplifting_motion","bpm":92,"key":"Am","durationSec":60,"chords":["Am","F","C","G"],"timeline":[{"sec":0,"energy":0.30,"tension":0.15,"layers":["drone","piano"],"motion":"pulse","transition":"none"},{"sec":12,"energy":0.45,"tension":0.18,"layers":["drone","piano","pizzicato"],"motion":"pulse","transition":"none"},{"sec":28,"energy":0.58,"tension":0.20,"layers":["drone","piano","pizzicato","ostinato_strings"],"motion":"flowing","transition":"swell"},{"sec":44,"energy":0.40,"tension":0.12,"layers":["drone","piano","ostinato_strings"],"motion":"flowing","transition":"none"}]}
 ```
 
 ### Launch Studio DAW UI
@@ -85,7 +103,8 @@ npm run dev
 - `--preset <id>` / `--plan <json>` / `--plan-file <path>`
 - `--palette <id>`: `cinematic_orchestra` | `modern_tech` | `indie_editorial` | `dark_hybrid`
 - `--duration <sec>` (`15–180`), `--bpm <num>` (`60–150`), `--key <str>`, `--mood <str>`, `--seed <int>`
-- `--reverb <0..1>`, `--humanize <0..1>`, `--tail <sec>`
+- `--reverb <0..1>`, `--humanize <0..1>`, `--tail <sec>`, `--brightness <0..1>`
+- `--strict` (reject out-of-range numeric values instead of clamping)
 - `--format <wav|mp3>` (uses `ffmpeg` if on `PATH`; falls back to WAV gracefully)
 - `--out <path>`, `--embed-js <path>`, `--stems [dir]`, `--analyze`, `--list-presets`
 

@@ -75,12 +75,12 @@ export function buildScorePlan(opts) {
     }
   }
   if (opts.bpm !== undefined && opts.bpm !== null) {
-    basePlan.bpm = Math.max(60, Math.min(150, Math.round(Number(opts.bpm))));
+    basePlan.bpm = Number(opts.bpm);
   }
   if (opts.key) {
     basePlan.key = String(opts.key).trim();
   }
-  if (opts.mood && VALID_MOODS.includes(opts.mood)) {
+  if (opts.mood) {
     basePlan.mood = opts.mood;
   }
   if (Array.isArray(opts.chords) && opts.chords.length >= 2) {

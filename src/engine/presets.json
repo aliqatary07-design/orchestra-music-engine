@@ -646,5 +646,222 @@
         }
       ]
     }
+  },
+  {
+    "id": "nordic_noir",
+    "name": "Nordic Noir",
+    "subtitle": "Cold Investigation & Sparse Tension",
+    "scenePrompt": "Atmospheric thriller intro with slow drone shots, sparse piano motifs, pizzicato pulses, and a brooding cello resolve.",
+    "plan": {
+      "title": "Nordic Noir",
+      "mood": "dark_tension",
+      "bpm": 84,
+      "key": "Cm",
+      "durationSec": 24,
+      "chords": [
+        "Cm",
+        "Db",
+        "Ab",
+        "G7"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.25,
+          "tension": 0.65,
+          "layers": [
+            "drone",
+            "piano"
+          ],
+          "motion": "static",
+          "transition": "none"
+        },
+        {
+          "sec": 8,
+          "energy": 0.52,
+          "tension": 0.78,
+          "layers": [
+            "drone",
+            "piano",
+            "pizzicato",
+            "cello",
+            "light_perc"
+          ],
+          "motion": "pulse",
+          "transition": "riser"
+        },
+        {
+          "sec": 16,
+          "energy": 0.76,
+          "tension": 0.85,
+          "layers": [
+            "drone",
+            "cello",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        },
+        {
+          "sec": 21,
+          "energy": 0.3,
+          "tension": 0.4,
+          "layers": [
+            "drone",
+            "piano",
+            "cello"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  },
+  {
+    "id": "heroic_overture",
+    "name": "Heroic Overture",
+    "subtitle": "Wide Brass & Driving Euclidean Strings",
+    "scenePrompt": "Sweeping cinematic showcase with soaring horns, choir swells, and driving rhythmic strings.",
+    "plan": {
+      "title": "Heroic Overture",
+      "mood": "epic_action",
+      "bpm": 110,
+      "key": "Dm",
+      "durationSec": 24,
+      "chords": [
+        "Dm",
+        "Bb",
+        "F",
+        "C"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.42,
+          "tension": 0.45,
+          "layers": [
+            "drone",
+            "cello",
+            "ostinato_strings"
+          ],
+          "motion": "pulse",
+          "transition": "none"
+        },
+        {
+          "sec": 8,
+          "energy": 0.7,
+          "tension": 0.62,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "swell"
+        },
+        {
+          "sec": 16,
+          "energy": 0.95,
+          "tension": 0.72,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "choir",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        },
+        {
+          "sec": 21,
+          "energy": 0.48,
+          "tension": 0.15,
+          "layers": [
+            "drone",
+            "full_strings",
+            "brass"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  },
+  {
+    "id": "minimalist_doc",
+    "name": "Minimalist Documentary",
+    "subtitle": "Flowing Piano, Woodwinds & Warm Cello",
+    "scenePrompt": "Thoughtful documentary storytelling with flowing broken-chord piano, expressive woodwind answers, and warm acoustic space.",
+    "plan": {
+      "title": "Minimalist Documentary",
+      "mood": "uplifting_motion",
+      "bpm": 98,
+      "key": "F",
+      "durationSec": 24,
+      "chords": [
+        "F",
+        "C",
+        "Dm",
+        "Bb"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.34,
+          "tension": 0.2,
+          "layers": [
+            "piano",
+            "pizzicato"
+          ],
+          "motion": "flowing",
+          "transition": "none"
+        },
+        {
+          "sec": 8,
+          "energy": 0.56,
+          "tension": 0.28,
+          "layers": [
+            "piano",
+            "cello",
+            "woodwinds",
+            "pizzicato"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 16,
+          "energy": 0.72,
+          "tension": 0.22,
+          "layers": [
+            "drone",
+            "piano",
+            "cello",
+            "full_strings",
+            "woodwinds"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 21,
+          "energy": 0.35,
+          "tension": 0.1,
+          "layers": [
+            "piano",
+            "woodwinds"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
   }
 ]

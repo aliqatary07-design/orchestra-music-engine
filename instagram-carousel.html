@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orchestra Music Engine — Instagram Carousel (4 Slides)</title>
+
+  <!-- Google Fonts: Orchestra Palette Typography (Instrument Serif + Inter + JetBrains Mono) + Arabic (Cairo + IBM Plex Sans Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="gfonts-link" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
+
+  <!-- Export Libraries (JSZip + html2canvas fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+
+  <style id="slide-design-styles">
+    /* =====================================================================
+       ORCHESTRA MUSIC ENGINE — WARM OBSIDIAN & BRASS EDITORIAL SYSTEM
+       Matches src/landing/landing.css & index.html
+       Strict Arabic Export Hygiene:
+       - letter-spacing: 0 on ALL Arabic elements
+       - No background-clip: text / No backdrop-filter
+       - Explicit pixel dimensions on canvases (1080x1350)
+    ===================================================================== */
+    :root {
+      --surface-inset: #0b0c10;
+      --surface-base: #111110;
+      --surface-elevated: #171614;
+      --surface-hover: #2C2A27;
+      --hairline: #262523;
+      --border-strong: #3e3c38;
+      --ink-primary: #F2EFE9;
+      --ink-muted: #9E9A91;
+      --ink-subtle: #6E6A63;
+      --accent-brass: #E5A93C;
+      --accent-brass-bright: #F6C96E;
+      --accent-green: #58b870;
+      --accent-red: #e06c64;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .slide-canvas {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      padding: 58px 68px 52px 68px;
+      direction: rtl;
+      background-color: #111110;
+      color: #F2EFE9;
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      letter-spacing: 0 !important;
+      word-spacing: 0 !important;
+      font-kerning: normal;
+      font-variant-ligatures: normal;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(229, 169, 60, 0.13) 0%, rgba(17, 17, 16, 0) 45%),
+        radial-gradient(circle at 86% 90%, rgba(246, 201, 110, 0.08) 0%, rgba(17, 17, 16, 0) 44%),
+        linear-gradient(to right, rgba(242, 239, 233, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 60px 60px, 60px 60px;
+    }
+
+    .slide-canvas.accent-diff {
+      background-image:
+        radial-gradient(circle at 86% 10%, rgba(224, 108, 100, 0.10) 0%, rgba(17, 17, 16, 0) 42%),
+        radial-gradient(circle at 14% 88%, rgba(229, 169, 60, 0.11) 0%, rgba(17, 17, 16, 0) 45%),
+        linear-gradient(to right, rgba(242, 239, 233, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 60px 60px, 60px 60px;
+    }
+
+    .slide-canvas.accent-stage {
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(246, 201, 110, 0.12) 0%, rgba(17, 17, 16, 0) 44%),
+        radial-gradient(circle at 84% 86%, rgba(229, 169, 60, 0.09) 0%, rgba(17, 17, 16, 0) 44%),
+        linear-gradient(to right, rgba(242, 239, 233, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 60px 60px, 60px 60px;
+    }
+
+    .slide-canvas.accent-finale {
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(88, 184, 112, 0.09) 0%, rgba(17, 17, 16, 0) 42%),
+        radial-gradient(circle at 86% 88%, rgba(229, 169, 60, 0.14) 0%, rgba(17, 17, 16, 0) 46%),
+        linear-gradient(to right, rgba(242, 239, 233, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 60px 60px, 60px 60px;
+    }
+
+    .top-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #E5A93C 0%, #F6C96E 50%, #9E9A91 100%);
+    }
+
+    /* Strict Arabic + LTR isolation helpers */
+    .ar {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      letter-spacing: 0 !important;
+      word-spacing: 0 !important;
+    }
+    .ar-display {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      letter-spacing: 0 !important;
+      word-spacing: 0 !important;
+    }
+    .en {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0 !important;
+    }
+    .en-serif {
+      font-family: 'Instrument Serif', Georgia, serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0 !important;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0 !important;
+    }
+
+    .code-chip {
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      background-color: #171614;
+      border: 1px solid #3e3c38;
+      color: #F6C96E;
+      padding: 1px 10px 3px 10px;
+      border-radius: 5px;
+      font-size: 0.84em;
+      font-weight: 600;
+      line-height: 1.35;
+      vertical-align: baseline;
+    }
+    .code-chip.green { color: #8be09f; border-color: rgba(88, 184, 112, 0.35); background-color: rgba(88, 184, 112, 0.12); }
+    .code-chip.red { color: #f29d97; border-color: rgba(224, 108, 100, 0.35); background-color: rgba(224, 108, 100, 0.12); }
+    .code-chip.stone { color: #F2EFE9; border-color: #3e3c38; background-color: #2C2A27; }
+
+    /* Consistent Slide Header */
+    .slide-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #262523;
+      direction: ltr;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      color: #F2EFE9;
+      direction: ltr;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #E5A93C;
+    }
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      color: #F6C96E;
+      background-color: #171614;
+      border: 1px solid #262523;
+      padding: 6px 16px;
+      border-radius: 6px;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+    .slide-counter span { color: #9E9A91; }
+
+    /* Body */
+    .slide-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      padding: 26px 0;
+    }
+
+    /* Clean Single Kicker */
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: #E5A93C;
+      text-transform: uppercase;
+      direction: ltr;
+      align-self: flex-start;
+      letter-spacing: 0.08em;
+    }
+    .kicker .dash {
+      width: 38px;
+      height: 2.5px;
+      background-color: #E5A93C;
+      display: inline-block;
+    }
+    .kicker.red { color: #e06c64; }
+    .kicker.red .dash { background-color: #e06c64; }
+    .kicker.green { color: #58b870; }
+    .kicker.green .dash { background-color: #58b870; }
+
+    /* Headlines & Body */
+    .h1-cover {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #F2EFE9;
+      letter-spacing: 0 !important;
+      text-align: right;
+    }
+    .h2-slide {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.32;
+      color: #F2EFE9;
+      letter-spacing: 0 !important;
+      text-align: right;
+    }
+    .lead {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 27.5px;
+      font-weight: 400;
+      line-height: 1.62;
+      color: #9E9A91;
+      letter-spacing: 0 !important;
+      text-align: right;
+    }
+    .c-brass { color: #E5A93C; }
+    .c-brass-bright { color: #F6C96E; }
+    .c-green { color: #58b870; }
+    .c-red { color: #e06c64; }
+    .c-ivory { color: #F2EFE9; }
+    .c-muted { color: #9E9A91; }
+
+    /* Panels */
+    .panel {
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-inset {
+      background-color: #0b0c10;
+      border: 1px solid #262523;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 22px;
+      background-color: #171614;
+      border-bottom: 1px solid #262523;
+      direction: ltr;
+    }
+    .panel-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .panel-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: #9E9A91;
+    }
+
+    /* Diff rows */
+    .diff-box {
+      background-color: #0b0c10;
+      border: 1px solid #262523;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .diff-row {
+      display: flex;
+      align-items: flex-start;
+      padding: 23px 26px;
+      gap: 20px;
+      border-bottom: 1px solid #262523;
+    }
+    .diff-row:last-child { border-bottom: none; }
+    .diff-row.del {
+      background-color: rgba(224, 108, 100, 0.08);
+      border-right: 4px solid #e06c64;
+    }
+    .diff-row.add {
+      background-color: rgba(229, 169, 60, 0.09);
+      border-right: 4px solid #E5A93C;
+    }
+    .diff-sign {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.15;
+      width: 30px;
+      text-align: center;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+    .diff-row.del .diff-sign { color: #e06c64; }
+    .diff-row.add .diff-sign { color: #E5A93C; }
+    .diff-content h4 {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.38;
+      letter-spacing: 0 !important;
+    }
+    .diff-row.del h4 { color: #f29d97; }
+    .diff-row.add h4 { color: #F6C96E; }
+    .diff-content p {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 22.5px;
+      line-height: 1.56;
+      color: #D5D0C6;
+      letter-spacing: 0 !important;
+    }
+
+    /* Pipeline steps */
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-radius: 10px;
+      padding: 20px 26px;
+    }
+    .pipe-badge {
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 23px;
+      direction: ltr;
+      border: 1px solid #3e3c38;
+      background-color: #0b0c10;
+      color: #F2EFE9;
+    }
+    .pipe-badge.brass { color: #F6C96E; border-color: rgba(229, 169, 60, 0.45); background-color: rgba(229, 169, 60, 0.10); }
+    .pipe-badge.green { color: #8be09f; border-color: rgba(88, 184, 112, 0.4); background-color: rgba(88, 184, 112, 0.10); }
+    .pipe-info { flex: 1; }
+    .pipe-info h4 {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      color: #F2EFE9;
+      letter-spacing: 0 !important;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+    .pipe-info p {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 22px;
+      color: #9E9A91;
+      line-height: 1.52;
+      letter-spacing: 0 !important;
+    }
+    .pipe-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 16px;
+    }
+
+    /* Metrics strip */
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .metric-box {
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-top: 2px solid #E5A93C;
+      border-radius: 8px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      direction: ltr;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .metric-lbl {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 19.5px;
+      color: #9E9A91;
+      letter-spacing: 0 !important;
+      line-height: 1.4;
+    }
+
+    /* Checklist */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 19px 24px;
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-radius: 10px;
+    }
+    .check-icon {
+      width: 34px;
+      height: 34px;
+      margin-top: 3px;
+      border-radius: 6px;
+      background-color: rgba(229, 169, 60, 0.14);
+      border: 1px solid rgba(229, 169, 60, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .check-body h4 {
+      font-family: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      color: #F2EFE9;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      letter-spacing: 0 !important;
+    }
+    .check-body p {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 21px;
+      color: #9E9A91;
+      line-height: 1.5;
+      letter-spacing: 0 !important;
+    }
+
+    /* Terminal line */
+    .term-body {
+      padding: 18px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.7;
+      direction: ltr;
+      text-align: left;
+      color: #F2EFE9;
+      background-color: #0b0c10;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Presets strip */
+    .preset-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      direction: ltr;
+    }
+    .preset-chip {
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-top: 3px solid #E5A93C;
+      border-radius: 8px;
+      padding: 17px 14px;
+      text-align: center;
+    }
+    .preset-chip.bright { border-top-color: #F6C96E; }
+    .preset-chip.stone { border-top-color: #9E9A91; }
+    .preset-chip strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15.5px;
+      color: #F2EFE9;
+      margin-bottom: 7px;
+    }
+    .preset-chip span {
+      display: block;
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 18px;
+      color: #9E9A91;
+      direction: rtl;
+      letter-spacing: 0 !important;
+      line-height: 1.45;
+    }
+
+    /* Footer */
+    .slide-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 22px;
+      border-top: 1px solid #262523;
+      direction: ltr;
+    }
+    .progress-bars {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .p-seg {
+      width: 54px;
+      height: 5px;
+      background-color: #262523;
+      border-radius: 2px;
+    }
+    .p-seg.done { background-color: rgba(229, 169, 60, 0.45); }
+    .p-seg.active { background-color: #E5A93C; width: 82px; }
+    .p-seg.complete { background-color: #F6C96E; width: 82px; }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .site-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: #9E9A91;
+      direction: ltr;
+    }
+    .next-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', 'Tahoma', sans-serif;
+      font-size: 18.5px;
+      font-weight: 600;
+      color: #E5A93C;
+      letter-spacing: 0 !important;
+      direction: rtl;
+    }
+  </style>
+
+  <!-- Studio UI Chrome Styles (never exported into slide PNGs) -->
+  <style id="studio-ui-styles">
+    body {
+      background-color: #0b0c10;
+      color: #F2EFE9;
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    .studio-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: #111110;
+      border-bottom: 1px solid #262523;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .studio-brand h1 {
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: #F2EFE9;
+      letter-spacing: 0 !important;
+    }
+    .live-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: #171614;
+      border: 1px solid #262523;
+      color: #E5A93C;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      direction: ltr;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .live-link:hover {
+      border-color: #E5A93C;
+      background-color: #2C2A27;
+    }
+    .font-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background-color: #171614;
+      border: 1px solid #262523;
+      color: #9E9A91;
+    }
+    .font-status.ready {
+      color: #F6C96E;
+      border-color: rgba(229, 169, 60, 0.4);
+      background-color: rgba(229, 169, 60, 0.1);
+    }
+    .font-status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #9E9A91;
+    }
+    .font-status.ready .dot { background-color: #E5A93C; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-select {
+      background-color: #171614;
+      color: #F2EFE9;
+      border: 1px solid #262523;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid #3e3c38;
+      background-color: #171614;
+      color: #F2EFE9;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background-color: #2C2A27; border-color: #E5A93C; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary {
+      background-color: #E5A93C;
+      border-color: #E5A93C;
+      color: #111110;
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: #F6C96E; border-color: #F6C96E; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .progress-banner {
+      display: none;
+      max-width: 1512px;
+      margin: 16px auto 0 auto;
+      padding: 12px 20px;
+      background-color: #171614;
+      border: 1px solid #262523;
+      border-radius: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .progress-banner.show { display: flex; }
+    .prog-track {
+      flex: 1;
+      height: 8px;
+      background-color: #0b0c10;
+      border: 1px solid #262523;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #E5A93C, #F6C96E);
+      transition: width 0.2s ease;
+    }
+
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 26px 24px 64px 24px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #262523;
+    }
+    .section-head h2 {
+      font-family: 'Cairo', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #F2EFE9;
+    }
+    .section-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: #9E9A91;
+      direction: ltr;
+    }
+
+    .slides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(388px, 1fr));
+      gap: 24px;
+    }
+    .preview-card {
+      background-color: #111110;
+      border: 1px solid #262523;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .preview-viewport {
+      width: 367.2px;   /* 1080 * 0.34 */
+      height: 459px;    /* 1350 * 0.34 */
+      overflow: hidden;
+      border: 1px solid #262523;
+      border-radius: 6px;
+      position: relative;
+      background-color: #111110;
+      flex-shrink: 0;
+    }
+    .preview-viewport .slide-canvas {
+      transform: scale(0.34);
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .card-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #F2EFE9;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .card-num {
+      font-family: 'JetBrains Mono', monospace;
+      color: #E5A93C;
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    #export-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      pointer-events: none;
+      z-index: -1;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY CONTROL BAR ==================== -->
+  <header class="studio-topbar">
+    <div class="studio-brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="10" width="2.5" height="4" rx="1.25" fill="#9E9A91"/>
+        <rect x="6.5" y="6" width="2.5" height="12" rx="1.25" fill="#E5A93C"/>
+        <rect x="11" y="3" width="2.5" height="18" rx="1.25" fill="#F6C96E"/>
+        <rect x="15.5" y="7" width="2.5" height="10" rx="1.25" fill="#E5A93C"/>
+        <rect x="20" y="9" width="2.5" height="6" rx="1.25" fill="#9E9A91"/>
+      </svg>
+      <h1>Orchestra Music Engine — تصدير الكاروسيل</h1>
+      <a class="live-link" href="https://aliqatary07-design.github.io/orchestra-music-engine/" target="_blank" rel="noopener noreferrer">
+        aliqatary07-design.github.io/orchestra-music-engine
+      </a>
+      <div id="font-status" class="font-status">
+        <span class="dot"></span>
+        <span id="font-status-text">جاري تحميل الخطوط…</span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <select id="scale-select" class="ctrl-select" title="دقة التصدير">
+        <option value="2" selected>دقة 2x HD</option>
+        <option value="1">دقة 1x</option>
+        <option value="3">دقة 3x Ultra</option>
+      </select>
+
+      <select id="engine-select" class="ctrl-select" title="محرك التصدير">
+        <option value="svg" selected>SVG (أدق للعربي)</option>
+        <option value="h2c">html2canvas</option>
+      </select>
+
+      <button id="btn-zip-posts" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/>
+          <path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"/>
+        </svg>
+        تحميل الـ 4 سلايدز (ZIP)
+      </button>
+    </div>
+  </header>
+
+  <!-- Progress Banner -->
+  <div id="progress-banner" class="progress-banner">
+    <span id="prog-label" style="font-size:13.5px; color:#F2EFE9; min-width:260px;">جاري التحضير…</span>
+    <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+    <span id="prog-pct" class="mono" style="font-size:13px; color:#E5A93C; min-width:44px; text-align:left;">0%</span>
+  </div>
+
+  <!-- ==================== WORKSPACE ==================== -->
+  <main class="workspace">
+
+    <div class="section-head">
+      <h2>سلايدز الكاروسيل (4 صفحات · 1080×1350)</h2>
+      <span class="section-meta">Palette: #111110 / #171614 / #F2EFE9 / #E5A93C</span>
+    </div>
+
+    <div class="slides-grid">
+
+      <!-- ================= SLIDE 01: COVER ================= -->
+      <div class="preview-card">
+        <div class="preview-viewport">
+          <div class="slide-canvas" id="slide-01" data-filename="01-cover.png" data-w="1080" data-h="1350">
+            <div class="top-rail"></div>
+
+            <div class="slide-header">
+              <div class="brand-mark">
+                <span class="brand-dot"></span>
+                <span>orchestra-music-engine</span>
+              </div>
+              <div class="slide-counter">01 <span>/ 04</span></div>
+            </div>
+
+            <div class="slide-body" style="gap: 32px;">
+              <div class="kicker"><span class="dash"></span>OFFLINE WEB AUDIO ORCHESTRA</div>
+
+              <h1 class="h1-cover" style="font-size:74px;">
+                خلّي الـ <span class="en c-brass-bright">AI Agent</span><br/>
+                يعملك <span class="en-serif c-brass-bright" style="font-size:88px;">Orchestral</span> ميوزك<br/>
+                <span class="c-brass">من جملة واحدة</span>
+              </h1>
+
+              <p class="lead" style="font-size:29px; color:#D5D0C6;">
+                أوفلاين بالكامل · عينات حقيقية · بدون <span class="en c-brass-bright">API Keys</span>
+              </p>
+
+              <!-- Visual Diff + Brass Waveform -->
+              <div class="panel-inset">
+                <div class="panel-header">
+                  <div class="panel-dots">
+                    <span class="panel-dot" style="background:#e06c64;"></span>
+                    <span class="panel-dot" style="background:#E5A93C;"></span>
+                    <span class="panel-dot" style="background:#58b870;"></span>
+                  </div>
+                  <span class="panel-tag">ScorePlan → Audio</span>
+                </div>
+                <div style="padding:18px 24px 8px 24px; font-family:'JetBrains Mono',monospace; font-size:20px; line-height:1.72; direction:ltr; text-align:left;">
+                  <div style="color:#f29d97; background:rgba(224,108,100,0.10); padding:7px 14px; border-radius:6px; margin-bottom:9px;">- rawOscillators() // robotic</div>
+                  <div style="color:#F6C96E; background:rgba(229,169,60,0.12); padding:7px 14px; border-radius:6px;">+ realSamples()    // orchestral</div>
+                </div>
+                <div style="padding: 12px 24px 20px 24px;">
+                  <svg width="896" height="96" viewBox="0 0 896 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block; width:100%; height:96px;">
+                    <line x1="0" y1="48" x2="896" y2="48" stroke="#262523" stroke-width="1.5"/>
+                    <g fill="#9E9A91">
+                      <rect x="6" y="40" width="7" height="16" rx="2" opacity="0.45"/><rect x="22" y="34" width="7" height="28" rx="2" opacity="0.55"/><rect x="38" y="38" width="7" height="20" rx="2" opacity="0.48"/>
+                      <rect x="54" y="28" width="7" height="40" rx="2" opacity="0.65"/><rect x="70" y="32" width="7" height="32" rx="2" opacity="0.58"/><rect x="86" y="22" width="7" height="52" rx="2" opacity="0.72"/>
+                      <rect x="102" y="26" width="7" height="44" rx="2" opacity="0.68"/><rect x="118" y="18" width="7" height="60" rx="2" opacity="0.82"/><rect x="134" y="24" width="7" height="48" rx="2" opacity="0.74"/>
+                      <rect x="150" y="16" width="7" height="64" rx="2" opacity="0.85"/><rect x="166" y="22" width="7" height="52" rx="2" opacity="0.76"/><rect x="182" y="14" width="7" height="68" rx="2" opacity="0.88"/>
+                    </g>
+                    <g fill="#E5A93C">
+                      <rect x="198" y="12" width="7" height="72" rx="2" opacity="0.86"/><rect x="214" y="20" width="7" height="56" rx="2" opacity="0.78"/><rect x="230" y="10" width="7" height="76" rx="2" opacity="0.92"/>
+                      <rect x="246" y="18" width="7" height="60" rx="2" opacity="0.82"/><rect x="262" y="8" width="7" height="80" rx="2" opacity="0.95"/><rect x="278" y="16" width="7" height="64" rx="2" opacity="0.84"/>
+                      <rect x="294" y="24" width="7" height="48" rx="2" opacity="0.72"/><rect x="310" y="12" width="7" height="72" rx="2" opacity="0.88"/><rect x="326" y="19" width="7" height="58" rx="2" opacity="0.8"/>
+                      <rect x="342" y="9" width="7" height="78" rx="2" opacity="0.94"/><rect x="358" y="17" width="7" height="62" rx="2" opacity="0.84"/><rect x="374" y="22" width="7" height="52" rx="2" opacity="0.76"/>
+                      <rect x="390" y="44" width="7" height="8" rx="2" opacity="0.28"/><rect x="406" y="45" width="7" height="6" rx="2" opacity="0.24"/>
+                    </g>
+                    <g fill="#F6C96E">
+                      <rect x="422" y="4" width="7" height="88" rx="2" opacity="1"/><rect x="438" y="9" width="7" height="78" rx="2" opacity="0.95"/><rect x="454" y="6" width="7" height="84" rx="2" opacity="1"/>
+                      <rect x="470" y="14" width="7" height="68" rx="2" opacity="0.9"/><rect x="486" y="4" width="7" height="88" rx="2" opacity="1"/><rect x="502" y="10" width="7" height="76" rx="2" opacity="0.94"/>
+                      <rect x="518" y="16" width="7" height="64" rx="2" opacity="0.88"/><rect x="534" y="8" width="7" height="80" rx="2" opacity="0.96"/><rect x="550" y="12" width="7" height="72" rx="2" opacity="0.92"/>
+                      <rect x="566" y="18" width="7" height="60" rx="2" opacity="0.84"/><rect x="582" y="14" width="7" height="68" rx="2" opacity="0.88"/><rect x="598" y="20" width="7" height="56" rx="2" opacity="0.82"/>
+                    </g>
+                    <g fill="#F2EFE9">
+                      <rect x="614" y="24" width="7" height="48" rx="2" opacity="0.72"/><rect x="630" y="19" width="7" height="58" rx="2" opacity="0.78"/><rect x="646" y="26" width="7" height="44" rx="2" opacity="0.68"/>
+                      <rect x="662" y="30" width="7" height="36" rx="2" opacity="0.6"/><rect x="678" y="27" width="7" height="42" rx="2" opacity="0.64"/><rect x="694" y="32" width="7" height="32" rx="2" opacity="0.54"/>
+                      <rect x="710" y="35" width="7" height="26" rx="2" opacity="0.48"/><rect x="726" y="33" width="7" height="30" rx="2" opacity="0.5"/><rect x="742" y="37" width="7" height="22" rx="2" opacity="0.42"/>
+                      <rect x="758" y="39" width="7" height="18" rx="2" opacity="0.36"/><rect x="774" y="40" width="7" height="16" rx="2" opacity="0.32"/><rect x="790" y="42" width="7" height="12" rx="2" opacity="0.28"/>
+                      <rect x="806" y="43" width="7" height="10" rx="2" opacity="0.24"/><rect x="822" y="44" width="7" height="8" rx="2" opacity="0.2"/><rect x="838" y="45" width="7" height="6" rx="2" opacity="0.18"/>
+                      <rect x="854" y="45" width="7" height="6" rx="2" opacity="0.15"/><rect x="870" y="46" width="7" height="4" rx="2" opacity="0.12"/><rect x="886" y="46" width="7" height="4" rx="2" opacity="0.1"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="metrics-3">
+                <div class="metric-box">
+                  <div class="metric-val c-brass-bright">0 Keys</div>
+                  <div class="metric-lbl">أوفلاين بالكامل</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val c-ivory">CLI + MCP</div>
+                  <div class="metric-lbl">لأي <span class="en">AI Agent</span></div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val c-brass">WAV / HTML</div>
+                  <div class="metric-lbl">تصدير أو دمج</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <div class="progress-bars">
+                <span class="p-seg active"></span><span class="p-seg"></span><span class="p-seg"></span><span class="p-seg"></span>
+              </div>
+              <div class="footer-right">
+                <span class="site-pill">aliqatary07-design.github.io/orchestra-music-engine</span>
+                <div class="next-cue">
+                  <span>اسحب للتالي</span>
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-bar">
+          <div class="card-title"><span class="card-num">01</span> الغلاف</div>
+          <button class="btn btn-sm btn-dl-one" data-target="slide-01">تحميل PNG</button>
+        </div>
+      </div>
+
+      <!-- ================= SLIDE 02: PROBLEM vs FIX ================= -->
+      <div class="preview-card">
+        <div class="preview-viewport">
+          <div class="slide-canvas accent-diff" id="slide-02" data-filename="02-problem-vs-fix.png" data-w="1080" data-h="1350">
+            <div class="top-rail"></div>
+
+            <div class="slide-header">
+              <div class="brand-mark">
+                <span class="brand-dot"></span>
+                <span>orchestra-music-engine</span>
+              </div>
+              <div class="slide-counter">02 <span>/ 04</span></div>
+            </div>
+
+            <div class="slide-body" style="gap: 30px;">
+              <div class="kicker red"><span class="dash"></span>BEFORE / AFTER</div>
+
+              <h2 class="h2-slide" style="font-size:60px;">
+                ليه صوت الفيديوهات<br/>
+                بيطلع <span class="c-red">روبوتي ومسطّح؟</span>
+              </h2>
+
+              <div class="diff-box">
+                <div class="diff-row del">
+                  <div class="diff-sign">−</div>
+                  <div class="diff-content">
+                    <h4>موجات خام جوه الـ <span class="en">HTML</span></h4>
+                    <p><span class="code-chip red">sine</span> و<span class="code-chip red">sawtooth</span> بيطلعوا صوت ضعيف من غير عمق.</p>
+                  </div>
+                </div>
+
+                <div class="diff-row del">
+                  <div class="diff-sign">−</div>
+                  <div class="diff-content">
+                    <h4><span class="en">API Keys</span> وسيرفرات</h4>
+                    <p>تكلفة وتأخير من غير داعي.</p>
+                  </div>
+                </div>
+
+                <div class="diff-row add">
+                  <div class="diff-sign">+</div>
+                  <div class="diff-content">
+                    <h4>عينات حقيقية + <span class="en-serif" style="font-size:32px;">3-Row</span> هندسة صوت</h4>
+                    <p><span class="code-chip">smplr</span> + <span class="code-chip stone">SATB Choir</span> + <span class="code-chip green">Limiter -1 dB</span></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="preset-strip">
+                <div class="preset-chip">
+                  <strong>tech_commercial_128</strong>
+                  <span>إعلان تقني سريع</span>
+                </div>
+                <div class="preset-chip bright">
+                  <strong>editorial_promo</strong>
+                  <span>تصاعد هادي ونضيف</span>
+                </div>
+                <div class="preset-chip stone">
+                  <strong>kinetic_launch</strong>
+                  <span>حماس قبل اللوجو</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <div class="progress-bars">
+                <span class="p-seg done"></span><span class="p-seg active"></span><span class="p-seg"></span><span class="p-seg"></span>
+              </div>
+              <div class="footer-right">
+                <span class="site-pill">aliqatary07-design.github.io/orchestra-music-engine</span>
+                <div class="next-cue">
+                  <span>اسحب للتالي</span>
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-bar">
+          <div class="card-title"><span class="card-num">02</span> المشكلة والحل</div>
+          <button class="btn btn-sm btn-dl-one" data-target="slide-02">تحميل PNG</button>
+        </div>
+      </div>
+
+      <!-- ================= SLIDE 03: WORKFLOW ================= -->
+      <div class="preview-card">
+        <div class="preview-viewport">
+          <div class="slide-canvas accent-stage" id="slide-03" data-filename="03-workflow.png" data-w="1080" data-h="1350">
+            <div class="top-rail"></div>
+
+            <div class="slide-header">
+              <div class="brand-mark">
+                <span class="brand-dot"></span>
+                <span>orchestra-music-engine</span>
+              </div>
+              <div class="slide-counter">03 <span>/ 04</span></div>
+            </div>
+
+            <div class="slide-body" style="gap: 24px;">
+              <div class="kicker"><span class="dash"></span>WORKFLOW</div>
+
+              <h2 class="h2-slide" style="font-size:58px;">
+                أنت توصف المشهد…<br/>
+                والـ <span class="en c-brass-bright">Agent</span> يقود <span class="c-brass">الأوركسترا</span>
+              </h2>
+
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div class="pipe-step">
+                  <div class="pipe-badge">01</div>
+                  <div class="pipe-info">
+                    <h4>توصف المشهد</h4>
+                    <p>تقوله مدة الفيديو والجو المطلوب.</p>
+                  </div>
+                </div>
+                <div class="pipe-arrow">
+                  <svg width="22" height="14" viewBox="0 0 24 18"><path d="M12 0V14M6 9L12 15L18 9" stroke="#3e3c38" stroke-width="2.5" fill="none"/></svg>
+                </div>
+
+                <div class="pipe-step">
+                  <div class="pipe-badge brass">02</div>
+                  <div class="pipe-info">
+                    <h4>توزيع موسيقي داخلي</h4>
+                    <p>يحدد السلم والكوردات والطبقات بدون ما يوريك <span class="en">JSON</span>.</p>
+                  </div>
+                </div>
+                <div class="pipe-arrow">
+                  <svg width="22" height="14" viewBox="0 0 24 18"><path d="M12 0V14M6 9L12 15L18 9" stroke="#E5A93C" stroke-width="2.5" fill="none"/></svg>
+                </div>
+
+                <div class="pipe-step" style="border-right:4px solid #E5A93C;">
+                  <div class="pipe-badge brass">03</div>
+                  <div class="pipe-info">
+                    <h4>رندر أوفلاين صامت</h4>
+                    <p>عبر <span class="code-chip">CLI</span> أو <span class="code-chip">MCP</span> بكاش محلي سريع.</p>
+                  </div>
+                </div>
+                <div class="pipe-arrow">
+                  <svg width="22" height="14" viewBox="0 0 24 18"><path d="M12 0V14M6 9L12 15L18 9" stroke="#58b870" stroke-width="2.5" fill="none"/></svg>
+                </div>
+
+                <div class="pipe-step">
+                  <div class="pipe-badge green">04</div>
+                  <div class="pipe-info">
+                    <h4>تسليم جاهز أو دمج مباشر</h4>
+                    <p>ملف <span class="en">WAV</span> أو دمج جوه فيديو <span class="en">HTML</span>.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-inset">
+                <div class="panel-header">
+                  <div class="panel-dots">
+                    <span class="panel-dot" style="background:#e06c64;"></span>
+                    <span class="panel-dot" style="background:#E5A93C;"></span>
+                    <span class="panel-dot" style="background:#58b870;"></span>
+                  </div>
+                  <span class="panel-tag">cli</span>
+                </div>
+                <div class="term-body"><span style="color:#E5A93C;">$</span> npm run music:render -- --preset tech_commercial_128 --out track.wav</div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <div class="progress-bars">
+                <span class="p-seg done"></span><span class="p-seg done"></span><span class="p-seg active"></span><span class="p-seg"></span>
+              </div>
+              <div class="footer-right">
+                <span class="site-pill">aliqatary07-design.github.io/orchestra-music-engine</span>
+                <div class="next-cue">
+                  <span>اسحب للتالي</span>
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-bar">
+          <div class="card-title"><span class="card-num">03</span> طريقة الشغل</div>
+          <button class="btn btn-sm btn-dl-one" data-target="slide-03">تحميل PNG</button>
+        </div>
+      </div>
+
+      <!-- ================= SLIDE 04: READY + WEBSITE CTA ================= -->
+      <div class="preview-card">
+        <div class="preview-viewport">
+          <div class="slide-canvas accent-finale" id="slide-04" data-filename="04-summary-cta.png" data-w="1080" data-h="1350">
+            <div class="top-rail"></div>
+
+            <div class="slide-header">
+              <div class="brand-mark">
+                <span class="brand-dot"></span>
+                <span>orchestra-music-engine</span>
+              </div>
+              <div class="slide-counter">04 <span>/ 04</span></div>
+            </div>
+
+            <div class="slide-body" style="gap: 28px;">
+              <div class="kicker green"><span class="dash"></span>OPEN SOURCE</div>
+
+              <h2 class="h2-slide" style="font-size:58px;">
+                جاهز يشتغل مع<br/>
+                <span class="en c-brass-bright">Claude</span> · <span class="en c-ivory">Antigravity</span> · <span class="en c-brass">Codex</span>
+              </h2>
+
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="check-row" style="padding:22px 26px;">
+                  <div class="check-icon">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+                  </div>
+                  <div class="check-body">
+                    <h4>أوفلاين 100% من غير <span class="en">API Keys</span></h4>
+                    <p>تثبيت مرة واحدة على جهازك.</p>
+                  </div>
+                </div>
+
+                <div class="check-row" style="padding:22px 26px;">
+                  <div class="check-icon">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+                  </div>
+                  <div class="check-body">
+                    <h4>موسيقى أصلية بعينات حقيقية</h4>
+                    <p>جاهزة للمونتاج وتصدير الـ <span class="en">HTML / MP4</span>.</p>
+                  </div>
+                </div>
+
+                <div class="check-row" style="padding:22px 26px;">
+                  <div class="check-icon">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="#E5A93C"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+                  </div>
+                  <div class="check-body">
+                    <h4>ملفات توجيه جاهزة</h4>
+                    <p><span class="code-chip">AGENTS.md</span> &nbsp;<span class="code-chip stone">CLAUDE.md</span> &nbsp;<span class="code-chip green">SKILL.md</span></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GitHub Pages Website CTA Card -->
+              <div class="panel" style="border-color: rgba(229, 169, 60, 0.55); border-top: 4px solid #E5A93C; padding: 28px 30px; background-color: #171614;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px;">
+                  <div class="ar-display" style="font-size:34px; font-weight:900; color:#F2EFE9; line-height:1.3;">جرّبه دلوقتي من الموقع</div>
+                  <svg width="34" height="34" viewBox="0 0 16 16" fill="#E5A93C" style="flex-shrink:0;">
+                    <path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"/>
+                  </svg>
+                </div>
+                <div style="background-color:#0b0c10; border:1px solid #262523; border-radius:8px; padding:14px 18px; direction:ltr; text-align:left; font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:600; color:#F6C96E;">
+                  https://aliqatary07-design.github.io/orchestra-music-engine/
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <div class="progress-bars">
+                <span class="p-seg done"></span><span class="p-seg done"></span><span class="p-seg done"></span><span class="p-seg complete"></span>
+              </div>
+              <div class="next-cue" style="color:#F6C96E;">
+                <span>احفظ وشارك البوست</span>
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="#F6C96E"><path d="M3 2.75C3 1.784 3.784 1 4.75 1h6.5c.966 0 1.75.784 1.75 1.75v11.5a.75.75 0 0 1-1.227.579L8 11.722l-3.773 3.107A.751.751 0 0 1 3 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.91l3.023-2.489a.75.75 0 0 1 .954 0l3.023 2.49V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-bar">
+          <div class="card-title"><span class="card-num">04</span> الخلاصة واللينك</div>
+          <button class="btn btn-sm btn-dl-one" data-target="slide-04">تحميل PNG</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Hidden Unscaled Export Staging Container -->
+  <div id="export-stage"></div>
+
+  <script>
+    (function () {
+      const fontStatusEl = document.getElementById('font-status');
+      const fontStatusText = document.getElementById('font-status-text');
+      const progressBanner = document.getElementById('progress-banner');
+      const progLabel = document.getElementById('prog-label');
+      const progFill = document.getElementById('prog-fill');
+      const progPct = document.getElementById('prog-pct');
+      const stage = document.getElementById('export-stage');
+      const scaleSelect = document.getElementById('scale-select');
+      const engineSelect = document.getElementById('engine-select');
+
+      let embeddedFontsCssCache = null;
+
+      async function ensureFontsReady() {
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.allSettled([
+              document.fonts.load('700 40px "Cairo"'),
+              document.fonts.load('800 40px "Cairo"'),
+              document.fonts.load('900 40px "Cairo"'),
+              document.fonts.load('400 24px "IBM Plex Sans Arabic"'),
+              document.fonts.load('600 24px "IBM Plex Sans Arabic"'),
+              document.fonts.load('700 24px "IBM Plex Sans Arabic"'),
+              document.fonts.load('italic 400 40px "Instrument Serif"'),
+              document.fonts.load('400 40px "Instrument Serif"'),
+              document.fonts.load('600 20px "Inter"'),
+              document.fonts.load('500 20px "JetBrains Mono"'),
+              document.fonts.load('700 20px "JetBrains Mono"'),
+            ]);
+            await document.fonts.ready;
+          }
+          fontStatusEl.classList.add('ready');
+          fontStatusText.textContent = 'الخطوط جاهزة ✓';
+        } catch (err) {
+          fontStatusText.textContent = 'تم تفعيل خطوط النظام';
+        }
+      }
+      ensureFontsReady();
+
+      async function fetchEmbeddedFontsCss() {
+        if (embeddedFontsCssCache !== null) return embeddedFontsCssCache;
+        const link = document.getElementById('gfonts-link');
+        if (!link) return '';
+        try {
+          const res = await fetch(link.href, { mode: 'cors' });
+          if (!res.ok) throw new Error('Font CSS fetch failed');
+          const rawCss = await res.text();
+
+          const blocks = rawCss.match(/(\/\*[^*]*\*\/\s*)?@font-face\s*\{[^}]*\}/g) || [];
+          const keepBlocks = blocks.filter((b) => {
+            const lower = b.toLowerCase();
+            if (lower.includes('/* arabic */') || lower.includes('/* latin */') || lower.includes('/* latin-ext */')) return true;
+            if (!lower.includes('/*')) return true;
+            return false;
+          });
+
+          const urlCache = new Map();
+          const processedBlocks = await Promise.all(keepBlocks.map(async (block) => {
+            const urlMatch = block.match(/url\((['"]?)(https:\/\/[^'")]+)\1\)/);
+            if (!urlMatch) return block;
+            const fontUrl = urlMatch[2];
+            try {
+              let dataUri = urlCache.get(fontUrl);
+              if (!dataUri) {
+                const fRes = await fetch(fontUrl, { mode: 'cors' });
+                if (!fRes.ok) return block;
+                const blob = await fRes.blob();
+                dataUri = await new Promise((resolve, reject) => {
+                  const reader = new FileReader();
+                  reader.onloadend = () => resolve(reader.result);
+                  reader.onerror = reject;
+                  reader.readAsDataURL(blob);
+                });
+                urlCache.set(fontUrl, dataUri);
+              }
+              return block.replace(urlMatch[0], `url("${dataUri}")`);
+            } catch {
+              return block;
+            }
+          }));
+
+          embeddedFontsCssCache = processedBlocks.join('\n');
+          return embeddedFontsCssCache;
+        } catch (err) {
+          console.warn('Could not inline Google Fonts for SVG export; falling back if needed.', err);
+          embeddedFontsCssCache = '';
+          return '';
+        }
+      }
+
+      async function renderViaSvgForeignObject(sourceEl, W, H, scale) {
+        const fontCss = await fetchEmbeddedFontsCss();
+        if (!fontCss) throw new Error('Embedded font CSS unavailable (offline or blocked)');
+        const designCss = document.getElementById('slide-design-styles').textContent;
+
+        const clone = sourceEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.transform = 'none';
+        clone.style.position = 'relative';
+        clone.style.top = '0';
+        clone.style.left = '0';
+        clone.style.margin = '0';
+        clone.style.width = W + 'px';
+        clone.style.height = H + 'px';
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const xhtmlNS = 'http://www.w3.org/1999/xhtml';
+
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('xmlns', svgNS);
+        svg.setAttribute('width', String(W));
+        svg.setAttribute('height', String(H));
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const fo = document.createElementNS(svgNS, 'foreignObject');
+        fo.setAttribute('x', '0');
+        fo.setAttribute('y', '0');
+        fo.setAttribute('width', String(W));
+        fo.setAttribute('height', String(H));
+
+        const wrapper = document.createElementNS(xhtmlNS, 'div');
+        wrapper.setAttribute('xmlns', xhtmlNS);
+        wrapper.setAttribute('dir', 'rtl');
+        wrapper.style.width = W + 'px';
+        wrapper.style.height = H + 'px';
+        wrapper.style.margin = '0';
+        wrapper.style.padding = '0';
+        wrapper.style.backgroundColor = '#111110';
+
+        const styleEl = document.createElementNS(xhtmlNS, 'style');
+        styleEl.textContent = `${fontCss}\n${designCss}`;
+
+        wrapper.appendChild(styleEl);
+        wrapper.appendChild(clone);
+        fo.appendChild(wrapper);
+        svg.appendChild(fo);
+
+        const serialized = new XMLSerializer().serializeToString(svg);
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serialized);
+
+        const img = new Image();
+        img.width = W;
+        img.height = H;
+        await new Promise((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('SVG image failed to load'));
+          img.src = svgDataUrl;
+        });
+
+        if (img.decode) {
+          try { await img.decode(); } catch {}
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(W * scale);
+        canvas.height = Math.round(H * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Warm-up pass so Chromium finishes shaping embedded @font-face inside foreignObject
+        ctx.fillStyle = '#111110';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        await new Promise((r) => setTimeout(r, 140));
+
+        ctx.fillStyle = '#111110';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        try {
+          const px = ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data;
+          if (px[3] === 0) throw new Error('Rendered canvas is transparent');
+        } catch (err) {
+          if (err && err.message === 'Rendered canvas is transparent') throw err;
+        }
+
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (!blob || blob.size < 4000) reject(new Error('SVG blob empty or too small'));
+            else resolve(blob);
+          }, 'image/png', 1.0);
+        });
+      }
+
+      async function renderViaHtml2Canvas(sourceEl, W, H, scale) {
+        if (typeof html2canvas === 'undefined') {
+          throw new Error('مكتبة html2canvas غير محملة');
+        }
+        stage.innerHTML = '';
+        const clone = sourceEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.transform = 'none';
+        clone.style.position = 'relative';
+        clone.style.top = '0';
+        clone.style.left = '0';
+        clone.style.margin = '0';
+        clone.style.width = W + 'px';
+        clone.style.height = H + 'px';
+        stage.style.width = W + 'px';
+        stage.style.height = H + 'px';
+        stage.appendChild(clone);
+
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const canvas = await html2canvas(clone, {
+          width: W,
+          height: H,
+          windowWidth: W,
+          windowHeight: H,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          scale: scale,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#111110',
+          logging: false,
+        });
+
+        stage.innerHTML = '';
+
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (!blob) reject(new Error('Canvas toBlob failed'));
+            else resolve(blob);
+          }, 'image/png', 1.0);
+        });
+      }
+
+      async function exportElementToPngBlob(el) {
+        await ensureFontsReady();
+        const W = Number(el.getAttribute('data-w')) || 1080;
+        const H = Number(el.getAttribute('data-h')) || 1350;
+        const scale = Number(scaleSelect.value) || 2;
+        const preferred = engineSelect.value;
+
+        if (preferred === 'svg') {
+          try {
+            return await renderViaSvgForeignObject(el, W, H, scale);
+          } catch (err) {
+            console.warn('SVG foreignObject fallback triggered -> html2canvas:', err);
+            return await renderViaHtml2Canvas(el, W, H, scale);
+          }
+        }
+        return await renderViaHtml2Canvas(el, W, H, scale);
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      function setProgress(show, label, pct) {
+        progressBanner.classList.toggle('show', show);
+        if (label) progLabel.textContent = label;
+        const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+        progFill.style.width = p + '%';
+        progPct.textContent = p + '%';
+      }
+
+      function setButtonsDisabled(disabled) {
+        document.querySelectorAll('button, select').forEach((el) => {
+          el.disabled = disabled;
+        });
+      }
+
+      document.querySelectorAll('.btn-dl-one').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.getAttribute('data-target');
+          const el = document.getElementById(targetId);
+          if (!el) return;
+          const filename = el.getAttribute('data-filename') || (targetId + '.png');
+          const origText = btn.textContent;
+          setButtonsDisabled(true);
+          btn.textContent = 'جاري التصدير…';
+          setProgress(true, `تصدير ${filename}…`, 35);
+          try {
+            const blob = await exportElementToPngBlob(el);
+            triggerDownload(blob, filename);
+            setProgress(true, `تم تصدير ${filename} ✓`, 100);
+            setTimeout(() => setProgress(false), 1800);
+          } catch (err) {
+            alert('تعذّر التصدير: ' + err.message);
+            setProgress(false);
+          } finally {
+            setButtonsDisabled(false);
+            btn.textContent = origText;
+          }
+        });
+      });
+
+      async function exportZip(elements, zipName) {
+        if (typeof JSZip === 'undefined') {
+          alert('مكتبة JSZip لم تتحمل بعد — تأكد من الاتصال بالإنترنت.');
+          return;
+        }
+        setButtonsDisabled(true);
+        setProgress(true, 'جاري تجهيز الخطوط…', 5);
+        try {
+          await ensureFontsReady();
+          if (engineSelect.value === 'svg') {
+            await fetchEmbeddedFontsCss();
+          }
+
+          const zip = new JSZip();
+          const total = elements.length;
+          for (let i = 0; i < total; i++) {
+            const el = elements[i];
+            const filename = el.getAttribute('data-filename') || `slide-${String(i + 1).padStart(2, '0')}.png`;
+            const pct = 10 + (i / total) * 80;
+            setProgress(true, `تصدير (${i + 1}/${total}): ${filename}`, pct);
+            const blob = await exportElementToPngBlob(el);
+            zip.file(filename, blob);
+          }
+
+          setProgress(true, 'جاري ضغط الملف…', 94);
+          const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+          triggerDownload(zipBlob, zipName);
+          setProgress(true, `تم التحميل (${total} صور) ✓`, 100);
+          setTimeout(() => setProgress(false), 2600);
+        } catch (err) {
+          console.error(err);
+          alert('حدث خطأ أثناء التصدير: ' + err.message);
+          setProgress(false);
+        } finally {
+          setButtonsDisabled(false);
+        }
+      }
+
+      document.getElementById('btn-zip-posts').addEventListener('click', () => {
+        const slides = Array.from(document.querySelectorAll('.slide-canvas'));
+        exportZip(slides, 'orchestra-music-engine-4-slides.zip');
+      });
+    })();
+  </script>
+</body>
+</html>

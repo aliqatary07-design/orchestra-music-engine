@@ -1,11 +1,18 @@
 {
-  "name": "musicmaker",
+  "name": "orchestra-music-engine",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Deterministic Web Audio orchestra and motion-graphic music engine for developers and AI coding agents — zero API keys or LLM calls; sample libraries download once and cache locally.",
   "type": "module",
+  "bin": {
+    "orchestra-music": "tools/cli.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:headless": "esbuild src/headless.ts --bundle --format=esm --outfile=dist/headless.js --target=es2022",
+    "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",
     "music:render": "node tools/cli.mjs",
@@ -27,11 +34,12 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "esbuild": "^0.25.0",
     "oxlint": "^1.97.0",
     "playwright": "^1.66.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
   }
 }
