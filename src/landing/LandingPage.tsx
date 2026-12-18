@@ -133,7 +133,7 @@ export function LandingPage() {
     }
   };
 
-  const toggleTrack = (trackId: string, url: string) => {
+  const toggleTrack = (trackId: string, opusUrl: string, aacUrl: string) => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -143,7 +143,8 @@ export function LandingPage() {
       return;
     }
 
-    audio.src = url;
+    const supportsOpus = audio.canPlayType('audio/webm; codecs="opus"') !== "";
+    audio.src = supportsOpus ? opusUrl : aacUrl;
     audio.play().catch(() => {
       setPlayingTrackId(null);
     });
@@ -308,18 +309,18 @@ export function LandingPage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => toggleTrack(track.id, track.url)}
+                        onClick={() => toggleTrack(track.id, track.opusUrl, track.aacUrl)}
                         className="inline-flex shrink-0 items-center gap-2 rounded-[4px] border border-[#262523] bg-[#111110] px-3.5 py-2 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-[#E5A93C]"
                       >
                         {isPlaying ? (
                           <>
                             <Pause className="h-3.5 w-3.5 text-[#E5A93C]" />
-                            Pause WAV
+                            Pause Demo
                           </>
                         ) : (
                           <>
                             <Play className="h-3.5 w-3.5 text-[#E5A93C]" />
-                            Listen v1.0.0
+                            Listen Demo
                           </>
                         )}
                       </button>

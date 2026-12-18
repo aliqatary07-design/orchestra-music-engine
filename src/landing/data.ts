@@ -43,14 +43,16 @@ export const DEMO_TRACKS = [
     id: "tech_commercial",
     title: "Tech & Product Commercial",
     meta: "128 BPM · Am · modern_tech · 30s",
-    url: `${REPO_URL}/releases/download/v1.0.0/01_tech_product_30s.wav`,
+    opusUrl: "./assets/audio/01_tech_product_30s.webm",
+    aacUrl: "./assets/audio/01_tech_product_30s.m4a",
     preset: "tech_commercial_128",
   },
   {
     id: "cinematic_trailer",
     title: "Cinematic Film Trailer + SATB Choir",
     meta: "96 BPM · Cm · cinematic_orchestra · 30s",
-    url: `${REPO_URL}/releases/download/v1.0.0/02_cinematic_trailer_30s.wav`,
+    opusUrl: "./assets/audio/02_cinematic_trailer_30s.webm",
+    aacUrl: "./assets/audio/02_cinematic_trailer_30s.m4a",
     preset: "epic_reveal",
   },
 ];
