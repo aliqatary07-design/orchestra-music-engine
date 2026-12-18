@@ -11,6 +11,7 @@ import { humanizeScore } from "./humanizer";
 import { SmplrInstrumentBank, type InstrumentBank } from "./instrumentBank";
 import {
   ALL_LAYERS,
+  type AcousticSpaceType,
   type ArrangedScore,
   type EngineSettings,
   type LayerName,
@@ -60,7 +61,10 @@ export class OrchestraAudioEngine {
   /**
    * Unlock AudioContext on first user gesture and preload all orchestral samples.
    */
-  async ensureReady(reverbMix = 0.45): Promise<void> {
+  async ensureReady(
+    reverbMix = 0.45,
+    acousticSpace?: AcousticSpaceType
+  ): Promise<void> {
     if (!this.context) {
       const AudioCtx =
         window.AudioContext ||
@@ -69,7 +73,13 @@ export class OrchestraAudioEngine {
       const rawCtx = new AudioCtx();
       Tone.setContext(rawCtx);
       this.context = Tone.getContext().rawContext as AudioContext;
-      this.graph = createOrchestralGraph(this.context, reverbMix, true);
+      this.graph = createOrchestralGraph(
+        this.context,
+        reverbMix,
+        true,
+        "cinematic_orchestra",
+        acousticSpace
+      );
     }
 
     if (this.context.state === "suspended") {
@@ -85,10 +95,22 @@ export class OrchestraAudioEngine {
       destinations[layer] = this.graph!.channels[layer].input;
     }
 
+    const choirSubDestinations = {
+      choir_bass: this.graph!.choirSubBuses.choir_bass.input,
+      choir_tenor: this.graph!.choirSubBuses.choir_tenor.input,
+      choir_alto: this.graph!.choirSubBuses.choir_alto.input,
+      choir_soprano: this.graph!.choirSubBuses.choir_soprano.input,
+    };
+
     this.loadPromise = this.bank
-      .load(this.context, destinations, (state) => {
-        this.onLoadState?.(state);
-      })
+      .load(
+        this.context,
+        destinations,
+        (state) => {
+          this.onLoadState?.(state);
+        },
+        choirSubDestinations
+      )
       .then(() => {
         this.isLoaded = true;
       })

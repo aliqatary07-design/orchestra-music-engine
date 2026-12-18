@@ -1,5 +1,108 @@
-import { Chord, Progression } from "@tonaljs/tonal";
+import { Chord, Note, Progression } from "@tonaljs/tonal";
 import type { MoodType, MotionType } from "./types";
+
+export type EasternMaqam =
+  | "hijaz"
+  | "nahawand"
+  | "kurd"
+  | "double_harmonic";
+
+/**
+ * 12-TET compatible Eastern / Egyptian / Pharaohs-inspired modal intervals (semitones from tonic)
+ * for clean orchestral rendering in smplr without detuning artifacts.
+ */
+export const MAQAM_INTERVALS: Record<EasternMaqam, number[]> = {
+  hijaz: [0, 1, 4, 5, 7, 8, 10], // Phrygian dominant (dramatic Middle Eastern color)
+  nahawand: [0, 2, 3, 5, 7, 8, 11], // Harmonic minor (lyrical Egyptian drama)
+  kurd: [0, 1, 3, 5, 7, 8, 10], // Phrygian (modern moody Egyptian cinema)
+  double_harmonic: [0, 1, 4, 5, 7, 8, 11], // Byzantine / ancient monumental scale
+};
+
+/**
+ * Resolve an Eastern maqam + tonic into pitch-class note names.
+ */
+export function resolveMaqamScale(maqam: EasternMaqam, tonic = "D"): string[] {
+  const rootMidi = Note.midi(`${tonic.replace(/m(aj)?$/i, "") || "D"}4`) ?? 62;
+  return MAQAM_INTERVALS[maqam].map((semi) =>
+    Note.pitchClass(Note.fromMidi(rootMidi + semi) || tonic)
+  );
+}
+
+/**
+ * Compute a secondary dominant (V/target) or dramatic borrowed chord before phrase peaks.
+ * Returns null if no harmonic substitution is needed.
+ */
+export function getSecondaryDominant(targetChordSymbol: string): string | null {
+  const parsed = Chord.get(targetChordSymbol);
+  if (parsed.empty || !parsed.tonic) return null;
+  const targetMidi = Note.midi(`${parsed.tonic}4`);
+  if (targetMidi === null) return null;
+  const domPc = Note.pitchClass(Note.fromMidi(targetMidi + 7) || "G");
+  return `${domPc}7`;
+}
+
+/**
+ * Decide whether a bar should sustain a tonic pedal point in the bass for suspense/tension.
+ */
+export function shouldHoldPedalPoint(
+  mood: MoodType,
+  barIndex: number,
+  tension: number
+): boolean {
+  if (mood === "uplifting_motion") return false;
+  return tension >= 0.55 && barIndex % 4 < 3;
+}
+
+/**
+ * Optional quarter-tone detune offsets (in cents) for authentic Egyptian/Arabic monophonic leads
+ * (woodwinds / solo cello only — do not apply to polyphonic piano/strings chords).
+ */
+export const MICROTONAL_MAQAM_DETUNE_CENTS: Record<
+  "bayati" | "rast" | "saba",
+  Record<number, number>
+> = {
+  bayati: { 2: -50 }, // Neutral second (half-flat)
+  rast: { 3: -50, 10: -50 }, // Neutral third & neutral seventh
+  saba: { 2: -50, 4: -100 }, // Iconic sorrowful Saba inflection
+};
+
+/**
+ * Transpose a chord symbol by `semitones` (used for chromatic mediant / climax modulations).
+ */
+export function modulateChordSymbol(chordSymbol: string, semitones: number): string {
+  if (semitones === 0) return chordSymbol;
+  const parsed = Chord.get(chordSymbol);
+  if (parsed.empty || !parsed.tonic) return chordSymbol;
+  const rootMidi = Note.midi(`${parsed.tonic}4`);
+  if (rootMidi === null) return chordSymbol;
+  const nextPc = Note.pitchClass(Note.fromMidi(rootMidi + semitones) || parsed.tonic);
+  const suffix = chordSymbol.slice(parsed.tonic.length);
+  return `${nextPc}${suffix}`;
+}
+
+/**
+ * Return a Neapolitan major chord (bII) relative to the tonic for dramatic pre-dominant color.
+ */
+export function getNeapolitanChord(tonicPc: string): string {
+  const clean = tonicPc.replace(/(m|min|maj|7|dim|aug).*$/i, "") || "C";
+  const midi = Note.midi(`${clean}4`) ?? 60;
+  return Note.pitchClass(Note.fromMidi(midi + 1) || "Db");
+}
+
+/**
+ * Return a tasteful modulation shift (in semitones) for arch_build climaxes.
+ */
+export function getModulationOffset(
+  form: string | undefined,
+  barIndex: number,
+  totalBars: number
+): number {
+  if (form !== "arch_build" || totalBars < 12) return 0;
+  const progress = barIndex / totalBars;
+  // Brief +2 semitone heroic lift inside the climax window (65%..85%), resolving back at the end
+  if (progress >= 0.65 && progress < 0.85) return 2;
+  return 0;
+}
 
 export interface ProgressionTemplate {
   name: string;

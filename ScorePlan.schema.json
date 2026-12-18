@@ -60,6 +60,41 @@
         "$ref": "#/$defs/TimelineSection"
       },
       "description": "Ordered timeline sections starting at sec: 0."
+    },
+    "maqam": {
+      "type": "string",
+      "enum": ["hijaz", "nahawand", "kurd", "double_harmonic"],
+      "description": "Optional Eastern/Egyptian modal scale for Hesham Nazih / orchestral fusion."
+    },
+    "acousticSpace": {
+      "type": "string",
+      "enum": ["dry_studio", "chamber_hall", "opera_hall", "grand_cathedral"],
+      "description": "Optional concert hall acoustic space / IR preset."
+    },
+    "easternRhythm": {
+      "type": "string",
+      "enum": ["maqsum", "saidi", "ayoub", "samai_10_8"],
+      "description": "Optional Eastern percussion rhythmic cycle."
+    },
+    "timeSignature": {
+      "type": "string",
+      "enum": ["4/4", "3/4", "6/8", "5/4", "10/8"],
+      "description": "Optional time signature (defaults to 4/4)."
+    },
+    "form": {
+      "type": "string",
+      "enum": ["loop", "theme_variations", "arch_build", "rondo_suspense"],
+      "description": "Optional macro musical form."
+    },
+    "choirStyle": {
+      "type": "string",
+      "enum": ["epic_satb", "viking_war", "eastern", "sacred", "whisper", "chant"],
+      "description": "Optional choir performance style."
+    },
+    "vocalGender": {
+      "type": "string",
+      "enum": ["mixed", "male_only", "female_only", "call_response"],
+      "description": "Optional choir gender grouping."
     }
   },
   "$defs": {
@@ -86,6 +121,16 @@
     "TransitionCue": {
       "type": "string",
       "enum": ["none", "riser", "swell", "impact", "drop_silence"]
+    },
+    "EntryStyle": {
+      "type": "string",
+      "enum": ["auto", "fade", "immediate", "marcato", "swell"],
+      "description": "How entering layers attack at the section downbeat. 'auto' selects per-instrument acoustic attack."
+    },
+    "ExitStyle": {
+      "type": "string",
+      "enum": ["auto", "fade", "ring", "cut"],
+      "description": "How exiting layers release after the section boundary."
     },
     "TimelineSection": {
       "type": "object",
@@ -125,6 +170,16 @@
           "$ref": "#/$defs/TransitionCue",
           "default": "none",
           "description": "Optional transition cue entering this section."
+        },
+        "entryStyle": {
+          "$ref": "#/$defs/EntryStyle",
+          "default": "auto",
+          "description": "Optional attack style for entering layers (auto, fade, immediate, marcato, swell)."
+        },
+        "exitStyle": {
+          "$ref": "#/$defs/ExitStyle",
+          "default": "auto",
+          "description": "Optional release style for exiting layers (auto, fade, ring, cut)."
         }
       }
     }

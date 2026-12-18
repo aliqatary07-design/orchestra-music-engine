@@ -16,6 +16,31 @@ export interface MotifStep {
 export type MotifTransform = "original" | "sequence_up" | "sequence_down" | "invert" | "cadence";
 
 /**
+ * Classical gap-fill melodic motif: expressive upward leap followed by stepwise descending resolution.
+ */
+export function generateGapFillMotif(leapDegrees = 4): MotifStep[] {
+  return [
+    { beat: 0, degreeOffset: 0, durBeats: 1.0, accent: 0.96 },
+    { beat: 1.0, degreeOffset: leapDegrees, durBeats: 1.2, accent: 1.0 },
+    { beat: 2.25, degreeOffset: leapDegrees - 1, durBeats: 0.5, accent: 0.84 },
+    { beat: 2.75, degreeOffset: Math.max(1, leapDegrees - 2), durBeats: 0.5, accent: 0.78 },
+    { beat: 3.25, degreeOffset: Math.max(0, leapDegrees - 3), durBeats: 0.7, accent: 0.74 },
+  ];
+}
+
+/**
+ * Dramatic "pianto" (weeping sigh) motif inspired by Mozart's Lacrimosa and romantic film drama:
+ * rising minor breath followed by descending stepwise sigh and silence.
+ */
+export function generatePiantoMotif(): MotifStep[] {
+  return [
+    { beat: 0, degreeOffset: 2, durBeats: 1.25, accent: 0.94 },
+    { beat: 1.25, degreeOffset: 1, durBeats: 1.0, accent: 0.78 },
+    { beat: 2.75, degreeOffset: 0, durBeats: 1.15, accent: 0.7 },
+  ];
+}
+
+/**
  * Bjorklund Euclidean rhythm generator (inspired by Strudel / TidalCycles).
  * Distributes `pulses` as evenly as possible across `steps`, with optional step rotation.
  */
@@ -232,4 +257,132 @@ export function getLightPercPatterns(
   const accents =
     energy > 0.55 ? parsePattern("....o.......x...", 4) : parsePattern("........o.......", 4);
   return { hats, accents };
+}
+
+export type EasternRhythmName = "maqsum" | "saidi" | "ayoub" | "samai_10_8";
+
+/**
+ * Refined Eastern / Egyptian rhythmic cycles (dum = low frame/timpani/kick, tek = crisp accent).
+ */
+export function getEasternRhythmPattern(
+  rhythm: EasternRhythmName
+): { low: PatternHit[]; high: PatternHit[] } {
+  switch (rhythm) {
+    case "maqsum":
+      // D - T - - T D - T - (4/4 equivalent: beats 0, 0.5, 1.5, 2, 3)
+      return {
+        low: parsePattern("x...o...", 4),
+        high: parsePattern("..x...x.....x...", 4),
+      };
+    case "saidi":
+      // D T - D D - T - (monumental Upper-Egyptian / epic historical pulse)
+      return {
+        low: parsePattern("x...x.x.", 4),
+        high: parsePattern("..x.........x...", 4),
+      };
+    case "ayoub":
+      // D - - D T - (driving psychological suspense / Zar trance feel)
+      return {
+        low: parsePattern("x..o..x..o..", 4),
+        high: parsePattern("....x.....x.", 4),
+      };
+    case "samai_10_8":
+      // Classical 10/8 Sama'i: D - - T - D D T - -
+      return {
+        low: parsePattern("x....xx...", 5),
+        high: parsePattern("...x...x..", 5),
+      };
+  }
+}
+
+/**
+ * Return beats per bar for supported time signatures.
+ */
+export function getBeatsPerBar(timeSignature?: string): number {
+  switch (timeSignature) {
+    case "3/4":
+      return 3;
+    case "6/8":
+      return 3;
+    case "5/4":
+      return 5;
+    case "10/8":
+      return 5;
+    default:
+      return 4;
+  }
+}
+
+/**
+ * Return primary/secondary metric accent beat positions for compound and odd meters.
+ */
+export function getCompoundBeatAccents(timeSignature?: string): {
+  strong: number[];
+  secondary: number[];
+} {
+  switch (timeSignature) {
+    case "3/4":
+      return { strong: [0], secondary: [1] };
+    case "6/8":
+      return { strong: [0], secondary: [1.5] };
+    case "5/4":
+      return { strong: [0], secondary: [3] };
+    case "10/8":
+      return { strong: [0], secondary: [1.5, 2.5, 3.5] };
+    default:
+      return { strong: [0], secondary: [2] };
+  }
+}
+
+/**
+ * Generate a staggered canon/fugato imitation entry from a base motif.
+ */
+export function createCanonEntry(
+  motif: MotifStep[],
+  delayBeats = 2,
+  degreeShift = 0
+): MotifStep[] {
+  return motif.map((step) => ({
+    beat: step.beat + delayBeats,
+    degreeOffset: step.degreeOffset + degreeShift,
+    durBeats: step.durBeats,
+    accent: Math.max(0.45, step.accent * 0.88),
+  }));
+}
+
+/**
+ * Detect disallowed parallel fifths (7 semitones) or octaves/unisons (0 semitones) between two voices.
+ */
+export function hasParallelFifthOrOctave(
+  prevA: number,
+  nextA: number,
+  prevB: number,
+  nextB: number
+): boolean {
+  const stepA = nextA - prevA;
+  const stepB = nextB - prevB;
+  if (stepA === 0 || stepA !== stepB) return false;
+  const interval = Math.abs(nextB - nextA) % 12;
+  return interval === 0 || interval === 7;
+}
+
+/**
+ * Prepend a subtle lyrical grace-note ornament (Eastern ney/rababa or classical appoggiatura).
+ */
+export function applyGraceNoteOrnament(
+  steps: MotifStep[],
+  leadBeats = 0.14
+): MotifStep[] {
+  if (steps.length === 0) return steps;
+  const first = steps[0];
+  if (first.beat < leadBeats) return steps;
+  return [
+    {
+      beat: Math.max(0, first.beat - leadBeats),
+      degreeOffset: first.degreeOffset + 1,
+      durBeats: leadBeats * 0.9,
+      accent: first.accent * 0.62,
+    },
+    ...steps,
+  ];
 }

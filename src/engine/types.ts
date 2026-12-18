@@ -28,6 +28,9 @@ export type TransitionCue =
 
 export type MotionType = "static" | "pulse" | "driving" | "flowing";
 
+export type EntryStyle = "auto" | "fade" | "immediate" | "marcato" | "swell";
+export type ExitStyle = "auto" | "fade" | "ring" | "cut";
+
 export interface TimelineSection {
   sec: number; // Start timestamp in seconds
   energy: number; // 0.0 (whisper quiet) to 1.0 (full climax)
@@ -35,7 +38,49 @@ export interface TimelineSection {
   layers: LayerName[]; // Active orchestral sections
   motion: MotionType;
   transition?: TransitionCue; // Transition cue entering this section
+  entryStyle?: EntryStyle; // Optional attack style for entering layers (default "auto")
+  exitStyle?: ExitStyle; // Optional release style for exiting layers (default "auto")
 }
+
+export type EasternMaqamType =
+  | "hijaz"
+  | "nahawand"
+  | "kurd"
+  | "double_harmonic";
+
+export type AcousticSpaceType =
+  | "dry_studio"
+  | "chamber_hall"
+  | "opera_hall"
+  | "grand_cathedral";
+
+export type EasternRhythmType =
+  | "maqsum"
+  | "saidi"
+  | "ayoub"
+  | "samai_10_8";
+
+export type TimeSignatureType = "4/4" | "3/4" | "6/8" | "5/4" | "10/8";
+
+export type MusicalFormType =
+  | "loop"
+  | "theme_variations"
+  | "arch_build"
+  | "rondo_suspense";
+
+export type ChoirStyleType =
+  | "epic_satb"
+  | "viking_war"
+  | "eastern"
+  | "sacred"
+  | "whisper"
+  | "chant";
+
+export type VocalGenderType =
+  | "mixed"
+  | "male_only"
+  | "female_only"
+  | "call_response";
 
 export interface ScorePlan {
   title: string;
@@ -45,6 +90,13 @@ export interface ScorePlan {
   durationSec: number; // e.g., 15 - 180
   chords: string[]; // 4 to 8 chord symbols, e.g., ["Dm", "Bb", "Gm", "A7"]
   timeline: TimelineSection[];
+  maqam?: EasternMaqamType;
+  acousticSpace?: AcousticSpaceType;
+  easternRhythm?: EasternRhythmType;
+  timeSignature?: TimeSignatureType;
+  form?: MusicalFormType;
+  choirStyle?: ChoirStyleType;
+  vocalGender?: VocalGenderType;
 }
 
 export interface ArrangedNote {
@@ -72,6 +124,9 @@ export interface LayerEnvelopePoint {
   energy: number;
   tension: number;
   dropSilence: boolean;
+  isImpact?: boolean;
+  entryStyle?: EntryStyle;
+  exitStyle?: ExitStyle;
 }
 
 export interface ArrangedScore {

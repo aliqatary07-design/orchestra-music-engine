@@ -1,3 +1,4 @@
+import { Note } from "@tonaljs/tonal";
 import {
   CacheStorage,
   DrumMachine,
@@ -63,12 +64,18 @@ export const INSTRUMENT_CATALOG = {
   },
 } as const;
 
+export type ChoirSubBusMap = Record<
+  "choir_bass" | "choir_tenor" | "choir_alto" | "choir_soprano",
+  AudioNode
+>;
+
 export interface InstrumentBank {
   readonly name: string;
   load(
     context: BaseAudioContext,
     destinations: Record<LayerName, AudioNode>,
-    onProgress?: (state: SampleLoadState) => void
+    onProgress?: (state: SampleLoadState) => void,
+    choirSubDestinations?: ChoirSubBusMap
   ): Promise<void>;
   playNote(
     layer: LayerName,
@@ -113,6 +120,7 @@ export class SmplrInstrumentBank implements InstrumentBank {
     LayerName,
     { primary: SampleInstrument; secondary?: SampleInstrument }
   >();
+  private choirSubInstances = new Map<keyof ChoirSubBusMap, SampleInstrument>();
   private airInstrument?: SampleInstrument;
 
   constructor(palette: SoundPalette = "cinematic_orchestra", enableAir = false) {
@@ -124,7 +132,8 @@ export class SmplrInstrumentBank implements InstrumentBank {
   async load(
     context: BaseAudioContext,
     destinations: Record<LayerName, AudioNode>,
-    onProgress?: (state: SampleLoadState) => void
+    onProgress?: (state: SampleLoadState) => void,
+    choirSubDestinations?: ChoirSubBusMap
   ): Promise<void> {
     this.dispose();
 
@@ -396,6 +405,27 @@ export class SmplrInstrumentBank implements InstrumentBank {
       );
     }
 
+    if (choirSubDestinations) {
+      const subConfigs: Array<{ key: keyof ChoirSubBusMap; patch: "voice_oohs" | "choir_aahs" }> = [
+        { key: "choir_bass", patch: "voice_oohs" },
+        { key: "choir_tenor", patch: "choir_aahs" },
+        { key: "choir_alto", patch: "voice_oohs" },
+        { key: "choir_soprano", patch: "choir_aahs" },
+      ];
+      await Promise.all(
+        subConfigs.map(async ({ key, patch }) => {
+          try {
+            const inst = mkSf(patch, choirSubDestinations[key]);
+            await inst.load;
+            this.choirSubInstances.set(key, inst);
+            this.instances.set(`sub:${key}`, inst);
+          } catch {
+            // Safely fall back to the main choir bus if sub-bus load fails
+          }
+        })
+      );
+    }
+
     onProgress?.({
       status: "ready",
       loadedCount: totalCount,
@@ -428,11 +458,27 @@ export class SmplrInstrumentBank implements InstrumentBank {
     velocity: number,
     variant: "primary" | "secondary" = "primary"
   ): void {
+    const midiVel = Math.max(1, Math.min(127, Math.round(velocity * 127)));
+    if (layer === "choir" && this.choirSubInstances.size === 4) {
+      const midiNum = typeof note === "number" ? note : Note.midi(String(note)) ?? 60;
+      const subKey: keyof ChoirSubBusMap =
+        midiNum < 53
+          ? "choir_bass"
+          : midiNum <= 60
+          ? "choir_tenor"
+          : midiNum <= 67
+          ? "choir_alto"
+          : "choir_soprano";
+      const subInst = this.choirSubInstances.get(subKey);
+      if (subInst) {
+        subInst.start({ note, time, duration, velocity: midiVel });
+        return;
+      }
+    }
     const pair = this.layerMap.get(layer);
     if (!pair) return;
     const target =
       variant === "secondary" && pair.secondary ? pair.secondary : pair.primary;
-    const midiVel = Math.max(1, Math.min(127, Math.round(velocity * 127)));
     target.start({
       note,
       time,

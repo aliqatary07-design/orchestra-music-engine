@@ -1,6 +1,20 @@
 import { Chord, Note, Scale } from "@tonaljs/tonal";
-import { colorizeChord, getAccompanimentPattern } from "./harmonyLibrary";
+import { generateChoirBarNotes } from "./choirEngine";
 import {
+  colorizeChord,
+  getAccompanimentPattern,
+  getModulationOffset,
+  getNeapolitanChord,
+  getSecondaryDominant,
+  modulateChordSymbol,
+  resolveMaqamScale,
+} from "./harmonyLibrary";
+import {
+  createCanonEntry,
+  generateGapFillMotif,
+  generatePiantoMotif,
+  getBeatsPerBar,
+  getEasternRhythmPattern,
   getLightPercPatterns,
   getOstinatoPattern,
   getPhraseMotif,
@@ -350,7 +364,15 @@ function resolveBarChordSymbol(
     const tonicMidi = Note.midi(`${tonicPc}4`) ?? 60;
     const dominantPc = Note.pitchClass(Note.fromMidi(tonicMidi + 7) || "G");
     if (nextIsImpact || tension > 0.65) {
+      if ((plan.mood === "dark_tension" || plan.mood === "suspense") && tension >= 0.82 && !nextIsImpact) {
+        return getNeapolitanChord(tonicPc); // Dramatic Neapolitan bII color
+      }
       return `${dominantPc}7`; // V7 dominant turnaround before impact
+    }
+    const nextBase = plan.chords[(bar + 1) % plan.chords.length];
+    if (tension > 0.55 && nextBase && nextBase !== base) {
+      const secDom = getSecondaryDominant(nextBase);
+      if (secDom) return secDom; // V/next secondary dominant pull
     }
     const bVIPc = Note.pitchClass(Note.fromMidi(tonicMidi + 8) || "Ab");
     return bVIPc; // Borrowed bVI for dramatic color
@@ -423,8 +445,10 @@ function generateMotif(rand: () => number, commercial: boolean): MotifStep[] {
     return variants[Math.floor(rand() * variants.length)];
   }
 
-  // Lyrical cinematic motif
+  // Lyrical cinematic motif: mix classic gap-fill leaps, pianto sighs, and lyrical arcs
   const variants: MotifStep[][] = [
+    generateGapFillMotif(4),
+    generatePiantoMotif(),
     [
       { beat: 0, degreeOffset: 0, durBeats: 1.5, accent: 1.0 },
       { beat: 1.5, degreeOffset: 1, durBeats: 0.5, accent: 0.82 },
@@ -452,9 +476,12 @@ export function arrangeScore(
   const rand = createSeededRandom(seed);
   const bpm = tempoOverride ?? plan.bpm;
   const beatSec = 60 / bpm;
-  const barSec = beatSec * 4;
+  const beatsPerBar = getBeatsPerBar(plan.timeSignature);
+  const barSec = beatSec * beatsPerBar;
   const totalBars = Math.max(1, Math.ceil(plan.durationSec / barSec));
-  const scaleNotes = resolveScaleNotes(plan.key);
+  const scaleNotes = plan.maqam
+    ? resolveMaqamScale(plan.maqam, plan.key)
+    : resolveScaleNotes(plan.key);
   const isCommercial =
     bpm >= 112 || plan.mood === "uplifting_motion" || plan.mood === "epic_action";
 
@@ -476,10 +503,10 @@ export function arrangeScore(
         time: sec.sec,
         duration:
           sec.transition === "riser"
-            ? Math.min(barSec * 1.5, 3.0)
+            ? Math.min(barSec * 2.0, 6.0)
             : sec.transition === "swell"
-            ? Math.min(barSec, 2.2)
-            : 1.2,
+            ? Math.min(barSec * 1.5, 4.8)
+            : 1.6,
         intensity: Math.max(0.4, sec.energy),
       });
     }
@@ -507,6 +534,9 @@ export function arrangeScore(
         energy: sec.energy,
         tension: sec.tension,
         dropSilence: sec.transition === "drop_silence",
+        isImpact: sec.transition === "impact",
+        entryStyle: sec.entryStyle,
+        exitStyle: sec.exitStyle,
       });
     }
   }
@@ -537,13 +567,16 @@ export function arrangeScore(
       (nextSection.transition === "impact" || nextSection.transition === "riser") &&
       Math.abs(nextSection.sec - (barStart + barSec)) < barSec * 0.6;
 
-    const rawChordSymbol = resolveBarChordSymbol(
+    const rawBaseChord = resolveBarChordSymbol(
       plan,
       bar,
       totalBars,
       tension,
       Boolean(nextIsImpact)
     );
+    const modShift = isLastBar ? 0 : getModulationOffset(plan.form, bar, totalBars);
+    const rawChordSymbol =
+      modShift !== 0 ? modulateChordSymbol(rawBaseChord, modShift) : rawBaseChord;
     const chordSymbol = colorizeChord(rawChordSymbol, bar, tension, energy);
     const chord = parseChord(chordSymbol, plan.key);
 
@@ -902,32 +935,38 @@ export function arrangeScore(
       }
     }
 
-    // 7b. CHOIR SATB: Male (Bass/Tenor) + Female (Alto/Soprano) with strict voice leading
+    // 7b. CHOIR: register-aware, style-driven choral engine (SATB, Viking war chant, Eastern maqam, call & response)
     if (activeLayers.has("choir")) {
       const satb = voiceLeadSATB(chord.pitchClasses, chord.root, prevSATB, energy);
       prevSATB = satb;
-      const vocalVariant = energy < 0.45 ? "secondary" : "primary"; // voice_oohs -> choir_aahs
-      // Include Bass, Tenor, Alto always; Soprano enters gently as energy rises
-      const activeVoices = energy < 0.3 ? satb.slice(0, 3) : satb;
-
-      activeVoices.forEach((m, vIdx) => {
-        // Slight staggered breath entry (15ms) on inner voices for natural choral swell
-        const breathOffset = vIdx * 0.015;
-        const startT = barStart + breathOffset;
-        if (startT >= barStart + maxBarRelease) return;
-        notes.push({
-          layer: "choir",
-          note: Note.fromMidi(m) || "C4",
-          time: startT,
-          duration: isLastBar
-            ? barDur * 1.05
-            : Math.max(0.3, maxBarRelease * 1.08 - breathOffset),
-          velocity:
-            (vIdx === 3 ? 0.44 + energy * 0.38 : 0.4 + energy * 0.32),
-          beatPosition: 0,
-          instrumentVariant: vocalVariant,
-        });
+      const inferredStyle =
+        plan.choirStyle ??
+        (plan.maqam
+          ? "eastern"
+          : plan.mood === "dark_tension"
+          ? "whisper"
+          : plan.mood === "epic_action"
+          ? "viking_war"
+          : "epic_satb");
+      const choirNotes = generateChoirBarNotes({
+        bar,
+        phrasePos,
+        barStart,
+        barDur,
+        beatSec,
+        maxBarRelease,
+        isLastBar,
+        energy,
+        tension,
+        satb,
+        scaleNotes,
+        chordPcs: chord.pitchClasses,
+        rootPc: chord.root,
+        choirStyle: inferredStyle,
+        vocalGender: plan.vocalGender ?? "mixed",
+        maqam: plan.maqam,
       });
+      notes.push(...choirNotes);
     }
 
     // 7c. WOODWINDS & HARP: Timbral counterpoint & delicate upper arpeggios
@@ -945,6 +984,23 @@ export function arrangeScore(
           velocity: 0.4 + energy * 0.25,
           beatPosition: 0,
           instrumentVariant: isCommercial ? "secondary" : "primary",
+        });
+      } else if (activeLayers.has("cello") && motion === "flowing" && phrasePos % 2 === 1) {
+        // True staggered canon imitation answering the cello motif
+        const canonSteps = createCanonEntry(motif, 1.5, 0);
+        canonSteps.forEach((step, idx) => {
+          const t = barStart + step.beat * beatSec;
+          if (t >= barStart + maxBarRelease) return;
+          const m = wwPool[(Math.abs(step.degreeOffset) + idx) % wwPool.length];
+          notes.push({
+            layer: "woodwinds",
+            note: Note.fromMidi(m) || "E4",
+            time: t,
+            duration: Math.min(beatSec * step.durBeats, barStart + maxBarRelease - t),
+            velocity: Math.min(0.9, (0.38 + energy * 0.28) * step.accent),
+            beatPosition: step.beat % beatsPerBar,
+            instrumentVariant: "primary",
+          });
         });
       } else {
         // Orchestral Handoff: when piano is leading beats 0-2, woodwinds answer on beats 2.5-3.75
@@ -1018,10 +1074,16 @@ export function arrangeScore(
       }
     }
 
-    // 9. EPIC DRUMS: Locked kick-bass groove (beats 1 & 3 separate from snare 2 & 4)
+    // 9. EPIC DRUMS: Eastern rhythmic cycles when configured, else locked kick-bass groove
     if (activeLayers.has("epic_drums")) {
+      const easternHits =
+        !isLastBar && plan.easternRhythm
+          ? getEasternRhythmPattern(plan.easternRhythm)
+          : null;
       const kickBeats = isLastBar
         ? [0]
+        : easternHits
+        ? easternHits.low.map((h) => h.beat)
         : isCommercial
         ? activeLayers.has("light_perc")
           ? [0, 1.5, 2]

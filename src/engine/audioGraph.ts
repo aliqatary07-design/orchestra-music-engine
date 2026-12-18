@@ -1,11 +1,23 @@
+import { selectPhraseVowel, VOWEL_FORMANTS } from "./choirFormant";
 import {
   ALL_LAYERS,
+  type AcousticSpaceType,
   type ArrangedScore,
   type LayerName,
   type MixerMap,
   type SoundPalette,
   type TransitionEvent,
 } from "./types";
+
+const ACOUSTIC_SPACE_CONFIGS: Record<
+  AcousticSpaceType,
+  { durationSec: number; decayRate: number; preDelaySec: number; wetScale: number }
+> = {
+  dry_studio: { durationSec: 0.85, decayRate: 3.8, preDelaySec: 0.008, wetScale: 0.35 },
+  chamber_hall: { durationSec: 1.45, decayRate: 2.9, preDelaySec: 0.015, wetScale: 0.48 },
+  opera_hall: { durationSec: 2.6, decayRate: 2.45, preDelaySec: 0.024, wetScale: 0.58 },
+  grand_cathedral: { durationSec: 2.9, decayRate: 2.4, preDelaySec: 0.028, wetScale: 0.45 },
+};
 
 export interface LayerChannelNodes {
   input: GainNode;
@@ -25,8 +37,20 @@ export interface LayerChannelNodes {
   analyser?: AnalyserNode;
 }
 
+export type ChoirSubBusName = "choir_bass" | "choir_tenor" | "choir_alto" | "choir_soprano";
+
+export interface ChoirSubBusNodes {
+  input: GainNode;
+  hpf: BiquadFilterNode;
+  f1: BiquadFilterNode;
+  f2: BiquadFilterNode;
+  preDelay: DelayNode;
+  panner: StereoPannerNode;
+}
+
 export interface OrchestralGraph {
   channels: Record<LayerName, LayerChannelNodes>;
+  choirSubBuses: Record<ChoirSubBusName, ChoirSubBusNodes>;
   orchestralBus: GainNode;
   reverbBus: GainNode;
   reverbWetGain: GainNode;
@@ -72,8 +96,8 @@ const LAYER_STAGING: Record<
     reverbSend: 0.06,
     baseCutoff: 240,
     maxCutoff: 750,
-    calibrationGain: 1.55,
-    hpfHz: 28,
+    calibrationGain: 0.95,
+    hpfHz: 32,
     mudCutDb: -3.0,
     deHarshHz: 3000,
     deHarshDb: 0,
@@ -81,7 +105,7 @@ const LAYER_STAGING: Record<
     airDb: 0,
     swellDepth: 0.08,
     preDelaySec: 0.012,
-    warmthDrive: 1.45,
+    warmthDrive: 1.35,
   },
   piano: {
     pan: -0.18,
@@ -187,20 +211,20 @@ const LAYER_STAGING: Record<
   },
   choir: {
     pan: 0.0,
-    dryGain: 0.85,
-    reverbSend: 0.52,
-    baseCutoff: 1500,
-    maxCutoff: 8200,
-    calibrationGain: 0.76,
-    hpfHz: 95,
-    mudCutDb: -3.8,
-    deHarshHz: 3100,
-    deHarshDb: -3.2,
+    dryGain: 0.94,
+    reverbSend: 0.34,
+    baseCutoff: 1600,
+    maxCutoff: 8800,
+    calibrationGain: 1.22,
+    hpfHz: 145,
+    mudCutDb: -3.2,
+    deHarshHz: 3200,
+    deHarshDb: -2.8,
     airHz: 6000,
-    airDb: 2.5,
-    swellDepth: 0.24,
-    preDelaySec: 0.006,
-    warmthDrive: 0,
+    airDb: 2.0,
+    swellDepth: 0.2,
+    preDelaySec: 0.012,
+    warmthDrive: 1.1,
   },
   woodwinds: {
     pan: -0.24,
@@ -238,12 +262,12 @@ const LAYER_STAGING: Record<
   },
   epic_drums: {
     pan: 0,
-    dryGain: 0.88,
-    reverbSend: 0.28,
+    dryGain: 0.86,
+    reverbSend: 0.26,
     baseCutoff: 2400,
     maxCutoff: 10000,
-    calibrationGain: 1.3,
-    hpfHz: 32,
+    calibrationGain: 0.92,
+    hpfHz: 36,
     mudCutDb: -3.0,
     deHarshHz: 3200,
     deHarshDb: -1.5,
@@ -251,7 +275,7 @@ const LAYER_STAGING: Record<
     airDb: 2.0,
     swellDepth: 0,
     preDelaySec: 0.008,
-    warmthDrive: 1.25,
+    warmthDrive: 1.2,
   },
 };
 
@@ -346,7 +370,8 @@ export function createOrchestralGraph(
   context: BaseAudioContext,
   reverbMix = 0.45,
   withAnalysers = true,
-  palette: SoundPalette = "cinematic_orchestra"
+  palette: SoundPalette = "cinematic_orchestra",
+  acousticSpace?: AcousticSpaceType
 ): OrchestralGraph {
   const orchestralBus = context.createGain();
   orchestralBus.gain.value = 0.88;
@@ -365,12 +390,18 @@ export function createOrchestralGraph(
 
   const convolver = context.createConvolver();
   const isTightSpace = palette === "modern_tech" || palette === "indie_editorial";
-  convolver.buffer = isTightSpace
-    ? createConcertHallIR(context, 1.55, 3.1, 0.014)
-    : createConcertHallIR(context, 2.45, 2.5, 0.024);
+  const resolvedSpace: AcousticSpaceType =
+    acousticSpace ?? (isTightSpace ? "chamber_hall" : "opera_hall");
+  const spaceCfg = ACOUSTIC_SPACE_CONFIGS[resolvedSpace];
+  convolver.buffer = createConcertHallIR(
+    context,
+    spaceCfg.durationSec,
+    spaceCfg.decayRate,
+    spaceCfg.preDelaySec
+  );
 
   const reverbWetGain = context.createGain();
-  reverbWetGain.gain.value = Math.max(0, Math.min(1, reverbMix)) * 0.55;
+  reverbWetGain.gain.value = Math.max(0, Math.min(1, reverbMix)) * spaceCfg.wetScale;
 
   const transitionBus = context.createGain();
   transitionBus.gain.value = 0.85;
@@ -397,25 +428,41 @@ export function createOrchestralGraph(
   mudDip.Q.value = 1.05;
   mudDip.gain.value = -4.0;
 
+  const isWarmOrchestral =
+    palette === "cinematic_orchestra" || palette === "dark_hybrid";
+
   const airShelf = context.createBiquadFilter();
   airShelf.type = "highshelf";
   airShelf.frequency.value = isModernTech ? 3200 : 6200;
-  airShelf.gain.value = isModernTech ? 5.5 : 3.5;
+  airShelf.gain.value = isModernTech ? 5.5 : isWarmOrchestral ? 0.5 : 3.5;
 
   // Makeup gain targeting -14 to -15.5 LUFS web-video loudness
   const makeupGain = context.createGain();
   makeupGain.gain.value = 1.32;
 
-  // Brickwall Limiter (-2 dB threshold + 0.88 out ceiling => guaranteed <= -1.0 dBTP)
+  // Brickwall Limiter (relaxed for orchestral dynamic headroom while keeping peak <= 1.0)
   const masterLimiter = context.createDynamicsCompressor();
-  masterLimiter.threshold.value = -2.0;
-  masterLimiter.knee.value = 0.0;
-  masterLimiter.ratio.value = 20;
-  masterLimiter.attack.value = 0.001;
-  masterLimiter.release.value = 0.06;
+  masterLimiter.threshold.value = isWarmOrchestral ? -1.8 : -2.0;
+  masterLimiter.knee.value = isWarmOrchestral ? 2.0 : 0.0;
+  masterLimiter.ratio.value = isWarmOrchestral ? 16 : 20;
+  masterLimiter.attack.value = isWarmOrchestral ? 0.002 : 0.001;
+  masterLimiter.release.value = isWarmOrchestral ? 0.1 : 0.06;
+
+  // Soft safety ceiling guarantees zero float overshoot > 0.94 on brutal impacts
+  const safetyClipper = context.createWaveShaper();
+  safetyClipper.oversample = "2x";
+  const clipSamples = 1024;
+  const clipBuf = new ArrayBuffer(clipSamples * 4);
+  const clipCurve = new Float32Array(clipBuf);
+  const ceil = 0.94;
+  for (let i = 0; i < clipSamples; i++) {
+    const x = (i * 2) / (clipSamples - 1) - 1;
+    clipCurve[i] = Math.tanh(x / ceil) * ceil;
+  }
+  safetyClipper.curve = clipCurve;
 
   const masterOut = context.createGain();
-  masterOut.gain.value = 0.88;
+  masterOut.gain.value = 0.92;
 
   let masterAnalyser: AnalyserNode | undefined;
   if (withAnalysers && "createAnalyser" in context) {
@@ -460,11 +507,12 @@ export function createOrchestralGraph(
   mudDip.connect(airShelf);
   airShelf.connect(makeupGain);
   makeupGain.connect(masterLimiter);
+  masterLimiter.connect(safetyClipper);
   if (masterAnalyser) {
-    masterLimiter.connect(masterAnalyser);
+    safetyClipper.connect(masterAnalyser);
     masterAnalyser.connect(masterOut);
   } else {
-    masterLimiter.connect(masterOut);
+    safetyClipper.connect(masterOut);
   }
   masterOut.connect(context.destination);
 
@@ -492,7 +540,7 @@ export function createOrchestralGraph(
     mudCutEq.type = "peaking";
     mudCutEq.frequency.value = 360;
     mudCutEq.Q.value = 1.1;
-    mudCutEq.gain.value = cfg.mudCutDb;
+    mudCutEq.gain.value = isWarmOrchestral ? cfg.mudCutDb * 0.55 : cfg.mudCutDb;
 
     const deHarshEq = context.createBiquadFilter();
     deHarshEq.type = "peaking";
@@ -503,7 +551,7 @@ export function createOrchestralGraph(
     const airEq = context.createBiquadFilter();
     airEq.type = "highshelf";
     airEq.frequency.value = cfg.airHz;
-    airEq.gain.value = cfg.airDb;
+    airEq.gain.value = isWarmOrchestral ? Math.min(cfg.airDb, 0.5) : cfg.airDb;
 
     const filter = context.createBiquadFilter();
     filter.type = "lowpass";
@@ -582,8 +630,56 @@ export function createOrchestralGraph(
     };
   }
 
+  const choirSubBuses = {} as Record<ChoirSubBusName, ChoirSubBusNodes>;
+  const subSpecs: Record<
+    ChoirSubBusName,
+    { pan: number; hpfHz: number; preDelaySec: number; gain: number }
+  > = {
+    choir_bass: { pan: -0.14, hpfHz: 100, preDelaySec: 0.01, gain: 0.96 },
+    choir_tenor: { pan: 0.26, hpfHz: 160, preDelaySec: 0.016, gain: 1.02 },
+    choir_alto: { pan: -0.38, hpfHz: 210, preDelaySec: 0.022, gain: 0.98 },
+    choir_soprano: { pan: 0.44, hpfHz: 280, preDelaySec: 0.03, gain: 1.15 },
+  };
+  for (const subName of Object.keys(subSpecs) as ChoirSubBusName[]) {
+    const spec = subSpecs[subName];
+    const input = context.createGain();
+    input.gain.value = spec.gain;
+
+    const hpf = context.createBiquadFilter();
+    hpf.type = "highpass";
+    hpf.frequency.value = spec.hpfHz;
+
+    const f1 = context.createBiquadFilter();
+    f1.type = "peaking";
+    f1.frequency.value = VOWEL_FORMANTS.oh.f1;
+    f1.Q.value = VOWEL_FORMANTS.oh.q1;
+    f1.gain.value = VOWEL_FORMANTS.oh.gainDb;
+
+    const f2 = context.createBiquadFilter();
+    f2.type = "peaking";
+    f2.frequency.value = VOWEL_FORMANTS.oh.f2;
+    f2.Q.value = VOWEL_FORMANTS.oh.q2;
+    f2.gain.value = VOWEL_FORMANTS.oh.gainDb * 0.85;
+
+    const preDelay = context.createDelay(0.08);
+    preDelay.delayTime.value = spec.preDelaySec;
+
+    const panner = context.createStereoPanner();
+    panner.pan.value = spec.pan;
+
+    input.connect(hpf);
+    hpf.connect(f1);
+    f1.connect(f2);
+    f2.connect(preDelay);
+    preDelay.connect(panner);
+    panner.connect(channels.choir.input);
+
+    choirSubBuses[subName] = { input, hpf, f1, f2, preDelay, panner };
+  }
+
   return {
     channels,
+    choirSubBuses,
     orchestralBus,
     reverbBus,
     reverbWetGain,
@@ -638,6 +734,49 @@ export function scheduleLayerAutomation(
         ch.expressionGain.gain.setValueAtTime(low, bStart);
         ch.expressionGain.gain.linearRampToValueAtTime(high, bStart + bSpan * 0.48);
         ch.expressionGain.gain.linearRampToValueAtTime(low + 0.04, bEnd - 0.02);
+
+        // Coupled CC1-style timbral brightness hairpin (sustained orchestral instruments brighten as they swell)
+        if (layer === "full_strings" || layer === "brass" || layer === "cello" || layer === "choir") {
+          const baseF = Math.max(120, cfg.baseCutoff);
+          const peakF = Math.min(cfg.maxCutoff, baseF + (cfg.maxCutoff - baseF) * 0.65);
+          ch.filter.frequency.setValueAtTime(baseF, bStart);
+          ch.filter.frequency.linearRampToValueAtTime(peakF, bStart + bSpan * 0.48);
+          ch.filter.frequency.linearRampToValueAtTime(baseF * 1.15, bEnd - 0.02);
+        }
+      }
+
+      // Live F1/F2 vowel-formant morphing across the 4 stereo choir sub-buses
+      if (layer === "choir" && graph.choirSubBuses) {
+        const subNames = Object.keys(graph.choirSubBuses) as ChoirSubBusName[];
+        for (const [sIdx, subName] of subNames.entries()) {
+          const sub = graph.choirSubBuses[subName];
+          sub.f1.frequency.cancelScheduledValues(startTimeOffset);
+          sub.f2.frequency.cancelScheduledValues(startTimeOffset);
+          for (const ce of score.chordEvents) {
+            if (ce.time + ce.duration <= playbackOffsetSec) continue;
+            const bStart = Math.max(
+              startTimeOffset,
+              startTimeOffset + (ce.time - playbackOffsetSec)
+            );
+            const bSpan = ce.duration;
+            if (bSpan < 0.35) continue;
+            const activeEnv =
+              points.reduce((acc, p) => (p.time <= ce.time + 0.05 ? p : acc), points[0]);
+            const vowel = selectPhraseVowel(
+              ce.barIndex + (sIdx >= 2 ? 0 : 1),
+              activeEnv.energy,
+              activeEnv.tension
+            );
+            const spec = VOWEL_FORMANTS[vowel];
+            const glideEnd = bStart + Math.min(bSpan * 0.65, 1.8);
+            sub.f1.frequency.linearRampToValueAtTime(spec.f1, glideEnd);
+            sub.f1.Q.linearRampToValueAtTime(spec.q1, glideEnd);
+            sub.f1.gain.linearRampToValueAtTime(spec.gainDb, glideEnd);
+            sub.f2.frequency.linearRampToValueAtTime(spec.f2, glideEnd);
+            sub.f2.Q.linearRampToValueAtTime(spec.q2, glideEnd);
+            sub.f2.gain.linearRampToValueAtTime(spec.gainDb * 0.85, glideEnd);
+          }
+        }
       }
     } else {
       ch.expressionGain.gain.setValueAtTime(1.0, startTimeOffset);
@@ -681,15 +820,66 @@ export function scheduleLayerAutomation(
       } else {
         const prevActive = points[i - 1]?.active ? 1.0 : 0.0;
         if (prevActive === 0 && targetGain === 1) {
-          // Entering layer: swell in smoothly starting at section downbeat
-          ch.crossfadeGain.gain.setValueAtTime(0.0, atTime);
-          ch.crossfadeGain.gain.linearRampToValueAtTime(1.0, atTime + 0.55);
+          const requested = p.entryStyle ?? "auto";
+          const isInstantLayer =
+            layer === "epic_drums" ||
+            layer === "pizzicato" ||
+            layer === "light_perc" ||
+            layer === "piano";
+          const isWindOrBrass = layer === "brass" || layer === "woodwinds";
+          const style =
+            requested !== "auto"
+              ? requested
+              : isInstantLayer
+              ? "immediate"
+              : isWindOrBrass && (p.isImpact || p.energy >= 0.72)
+              ? "marcato"
+              : isWindOrBrass
+              ? "fade"
+              : p.isImpact
+              ? "immediate"
+              : "fade";
+
+          if (style === "immediate") {
+            // Instant acoustic attack (10ms de-click only — no forced fade-in)
+            ch.crossfadeGain.gain.setValueAtTime(0.0, atTime);
+            ch.crossfadeGain.gain.linearRampToValueAtTime(1.0, atTime + 0.01);
+            ch.filter.frequency.setValueAtTime(targetCutoff, atTime);
+          } else if (style === "marcato") {
+            // Heavy orchestral bite / sforzando-like punch settling cleanly
+            ch.crossfadeGain.gain.setValueAtTime(0.0, atTime);
+            ch.crossfadeGain.gain.linearRampToValueAtTime(1.12, atTime + 0.032);
+            ch.crossfadeGain.gain.linearRampToValueAtTime(1.0, atTime + 0.22);
+            ch.filter.frequency.setValueAtTime(targetCutoff, atTime);
+          } else if (style === "swell") {
+            ch.crossfadeGain.gain.setValueAtTime(0.0, atTime);
+            ch.crossfadeGain.gain.linearRampToValueAtTime(1.0, atTime + 0.95);
+            ch.filter.frequency.linearRampToValueAtTime(targetCutoff, atTime + 0.9);
+          } else {
+            // Classic smooth orchestral fade-in
+            const fadeDur = isWindOrBrass ? 0.18 : 0.55;
+            ch.crossfadeGain.gain.setValueAtTime(0.0, atTime);
+            ch.crossfadeGain.gain.linearRampToValueAtTime(1.0, atTime + fadeDur);
+            ch.filter.frequency.linearRampToValueAtTime(targetCutoff, atTime + 0.4);
+          }
         } else if (prevActive === 1 && targetGain === 0) {
-          // Exiting layer: let final note ring and fade out smoothly after section boundary
+          const requestedExit = p.exitStyle ?? "auto";
+          const isRingingLayer =
+            layer === "piano" || layer === "epic_drums" || layer === "pizzicato";
+          const exitStyle =
+            requestedExit !== "auto"
+              ? requestedExit
+              : isRingingLayer
+              ? "ring"
+              : "fade";
+          const exitDur =
+            exitStyle === "cut" ? 0.03 : exitStyle === "ring" ? 1.4 : 0.85;
           ch.crossfadeGain.gain.setValueAtTime(1.0, atTime);
-          ch.crossfadeGain.gain.linearRampToValueAtTime(0.0, atTime + 0.85);
+          ch.crossfadeGain.gain.linearRampToValueAtTime(0.0, atTime + exitDur);
+          ch.filter.frequency.linearRampToValueAtTime(targetCutoff, atTime + Math.min(exitDur, 0.4));
+        } else {
+          ch.filter.frequency.linearRampToValueAtTime(targetCutoff, atTime + 0.4);
         }
-        ch.filter.frequency.linearRampToValueAtTime(targetCutoff, atTime + 0.4);
       }
     }
   }
@@ -714,9 +904,11 @@ export function scheduleTransitionCues(
       const actualDur = targetTime - riserStart;
       if (actualDur <= 0.15) continue;
 
-      const releaseTail = 0.25;
+      // Long natural cinematic tail so whoosh/swell never cuts off abruptly after the downbeat
+      const releaseTail = tr.type === "riser" ? 1.8 : 2.2;
+      const midDecay = targetTime + releaseTail * 0.28;
       const fadeEnd = targetTime + releaseTail;
-      const totalDur = actualDur + releaseTail + 0.06;
+      const totalDur = actualDur + releaseTail + 0.12;
       const bufLen = Math.floor(context.sampleRate * totalDur);
       const noiseBuf = context.createBuffer(2, bufLen, context.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
@@ -731,23 +923,36 @@ export function scheduleTransitionCues(
 
       const bpFilter = context.createBiquadFilter();
       bpFilter.type = "bandpass";
-      bpFilter.Q.value = tr.type === "riser" ? 2.4 : 1.4;
-      bpFilter.frequency.setValueAtTime(160, riserStart);
+      bpFilter.Q.value = tr.type === "riser" ? 1.8 : 1.1;
+      bpFilter.frequency.setValueAtTime(140, riserStart);
       bpFilter.frequency.exponentialRampToValueAtTime(
-        tr.type === "riser" ? 3800 : 1800,
+        tr.type === "riser" ? 3600 : 1900,
         targetTime
       );
-      bpFilter.frequency.exponentialRampToValueAtTime(600, fadeEnd);
+      bpFilter.frequency.exponentialRampToValueAtTime(
+        tr.type === "riser" ? 1100 : 750,
+        midDecay
+      );
+      bpFilter.frequency.exponentialRampToValueAtTime(240, fadeEnd);
 
-      const peakTime = Math.max(riserStart + 0.02, targetTime - 0.02);
+      const peakGain = Math.max(0.001, 0.2 * tr.intensity);
+      const peakTime = Math.max(riserStart + 0.04, targetTime - 0.03);
+      const midRise = riserStart + actualDur * 0.55;
       const envGain = context.createGain();
       envGain.gain.setValueAtTime(0.0001, riserStart);
+      // Two-stage rise: audible warm body earlier, smooth bloom into the downbeat
       envGain.gain.exponentialRampToValueAtTime(
-        Math.max(0.001, 0.2 * tr.intensity),
-        peakTime
+        Math.max(0.0005, peakGain * 0.3),
+        midRise
+      );
+      envGain.gain.exponentialRampToValueAtTime(peakGain, peakTime);
+      // Two-stage release: gentle exhale right past the peak, then long airy fade-out
+      envGain.gain.exponentialRampToValueAtTime(
+        Math.max(0.0005, peakGain * 0.28),
+        midDecay
       );
       envGain.gain.exponentialRampToValueAtTime(0.0001, fadeEnd);
-      envGain.gain.linearRampToValueAtTime(0, fadeEnd + 0.02);
+      envGain.gain.linearRampToValueAtTime(0, fadeEnd + 0.06);
 
       noiseSrc.connect(bpFilter);
       bpFilter.connect(envGain);
@@ -755,7 +960,7 @@ export function scheduleTransitionCues(
       envGain.connect(graph.reverbBus);
 
       noiseSrc.start(riserStart);
-      noiseSrc.stop(fadeEnd + 0.04);
+      noiseSrc.stop(fadeEnd + 0.08);
       createdNodes.push(noiseSrc);
     }
 
@@ -763,21 +968,21 @@ export function scheduleTransitionCues(
       const osc = context.createOscillator();
       osc.type = "sine";
       osc.frequency.setValueAtTime(90, targetTime);
-      osc.frequency.exponentialRampToValueAtTime(34, targetTime + 0.75);
+      osc.frequency.exponentialRampToValueAtTime(34, targetTime + 1.1);
 
       const subGain = context.createGain();
       subGain.gain.setValueAtTime(0.0001, targetTime);
       subGain.gain.linearRampToValueAtTime(
-        Math.max(0.001, 0.48 * tr.intensity),
-        targetTime + 0.015
+        Math.max(0.001, 0.45 * tr.intensity),
+        targetTime + 0.02
       );
-      subGain.gain.exponentialRampToValueAtTime(0.0001, targetTime + 1.2);
+      subGain.gain.exponentialRampToValueAtTime(0.0001, targetTime + 1.85);
 
       osc.connect(subGain);
       subGain.connect(graph.transitionBus);
 
       osc.start(targetTime);
-      osc.stop(targetTime + 1.25);
+      osc.stop(targetTime + 1.9);
       createdNodes.push(osc);
     }
   }

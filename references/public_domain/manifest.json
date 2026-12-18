@@ -1,0 +1,96 @@
+{
+  "total_tracks": 9,
+  "total_mb": 14.18,
+  "tracks": [
+    {
+      "composer": "Ludwig van Beethoven",
+      "piece": "Symphony No. 9 (Ode to Joy)",
+      "file": "beethoven/beethoven_symphony_9.ogg",
+      "size_bytes": 279778,
+      "size_mb": 0.27,
+      "license": "CC0",
+      "wikimedia_title": "File:Odetojoy.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Odetojoy.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Wolfgang Amadeus Mozart",
+      "piece": "Eine kleine Nachtmusik",
+      "file": "mozart/mozart_eine_kleine_nachtmusik.ogg",
+      "size_bytes": 977176,
+      "size_mb": 0.93,
+      "license": "Public domain",
+      "wikimedia_title": "File:Mozart K525 Serenade in G Major 3 - Minuet.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Mozart_K525_Serenade_in_G_Major_3_-_Minuet.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Wolfgang Amadeus Mozart",
+      "piece": "Requiem - Lacrimosa",
+      "file": "mozart/mozart_lacrimosa.ogg",
+      "size_bytes": 912200,
+      "size_mb": 0.87,
+      "license": "Public domain",
+      "wikimedia_title": "File:W. A. Mozart - Requiem, K. 626 (Bruno Walter, Wiener Philharmoniker, Wiener Staatsopernchor, 1956) - 08. Lacrimosa.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/W._A._Mozart_-_Requiem%2C_K._626_%28Bruno_Walter%2C_Wiener_Philharmoniker%2C_Wiener_Staatsopernchor%2C_1956%29_-_08._Lacrimosa.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Johann Sebastian Bach",
+      "piece": "Brandenburg Concerto No. 3",
+      "file": "bach/bach_brandenburg_3.ogg",
+      "size_bytes": 765715,
+      "size_mb": 0.73,
+      "license": "CC BY-SA 2.0",
+      "wikimedia_title": "File:Bach - Brandenburg Concerto No. 3 - 2. Adagio.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Bach_-_Brandenburg_Concerto_No._3_-_2._Adagio.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Frédéric Chopin",
+      "piece": "Nocturne in C-sharp Minor",
+      "file": "chopin/chopin_nocturne_c_sharp_minor.mp3",
+      "size_bytes": 4312064,
+      "size_mb": 4.11,
+      "license": "CC0",
+      "wikimedia_title": "File:Nocturne B. 49 in C sharp minor 'Lento con gran espressione' (1).mp3",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Nocturne_B._49_in_C_sharp_minor_%27Lento_con_gran_espressione%27_%281%29.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Pyotr Ilyich Tchaikovsky",
+      "piece": "Swan Lake Theme",
+      "file": "tchaikovsky/tchaikovsky_swan_lake.ogg",
+      "size_bytes": 998375,
+      "size_mb": 0.95,
+      "license": "Public domain",
+      "wikimedia_title": "File:Peter Ilyich Tchaikovsky-Swan Lake- Extract from Act 3.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Peter_Ilyich_Tchaikovsky-Swan_Lake-_Extract_from_Act_3.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Claude Debussy",
+      "piece": "Arabesque No. 1",
+      "file": "debussy/debussy_arabesque_1.oga",
+      "size_bytes": 2893410,
+      "size_mb": 2.76,
+      "license": "CC BY-SA 4.0",
+      "wikimedia_title": "File:Claude Debussy - 2nd Arabesque (JMC, Han).oga",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Claude_Debussy_-_2nd_Arabesque_%28JMC%2C_Han%29.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Antonio Vivaldi",
+      "piece": "The Four Seasons - Summer",
+      "file": "vivaldi/vivaldi_summer.oga",
+      "size_bytes": 2037740,
+      "size_mb": 1.94,
+      "license": "CC BY-SA 4.0",
+      "wikimedia_title": "File:Vivaldi - Four Seasons 2 Summer mvt 2 Adagio - John Harrison violin.oga",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Vivaldi_-_Four_Seasons_2_Summer_mvt_2_Adagio_-_John_Harrison_violin.oga?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    {
+      "composer": "Ludwig van Beethoven",
+      "piece": "Moonlight Sonata (Op. 27 No. 2)",
+      "file": "beethoven/beethoven_moonlight_sonata.ogg",
+      "size_bytes": 1691974,
+      "size_mb": 1.61,
+      "license": "CC BY-SA 4.0",
+      "wikimedia_title": "File:Moonlight Sonata (Sharp c minor Sonata) 2nd Movement Beethoven JMC,Han.ogg",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Moonlight_Sonata_%28Sharp_c_minor_Sonata%29_2nd_Movement_Beethoven_JMC%2CHan.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    }
+  ]
+}

@@ -863,5 +863,142 @@
         }
       ]
     }
+  },
+  {
+    "id": "pharaohs_parade",
+    "name": "Pharaohs' Procession",
+    "subtitle": "Monumental Egyptian Orchestral & Choir",
+    "scenePrompt": "Royal golden chariots move beneath illuminated ancient temple columns as a massive choir and brass section salute eternity.",
+    "plan": {
+      "title": "Pharaohs' Procession",
+      "mood": "epic_action",
+      "bpm": 76,
+      "key": "Dm",
+      "maqam": "double_harmonic",
+      "acousticSpace": "grand_cathedral",
+      "easternRhythm": "saidi",
+      "form": "arch_build",
+      "durationSec": 48,
+      "chords": ["Dm", "Eb", "Dm", "A7"],
+      "timeline": [
+        { "sec": 0, "energy": 0.25, "tension": 0.5, "layers": ["drone", "woodwinds"], "motion": "static", "transition": "none" },
+        { "sec": 12, "energy": 0.52, "tension": 0.65, "layers": ["drone", "cello", "full_strings", "choir"], "motion": "flowing", "transition": "swell" },
+        { "sec": 25, "energy": 0.88, "tension": 0.78, "layers": ["drone", "cello", "full_strings", "brass", "choir", "epic_drums"], "motion": "driving", "transition": "impact" },
+        { "sec": 40, "energy": 0.42, "tension": 0.35, "layers": ["drone", "full_strings", "choir"], "motion": "static", "transition": "swell" }
+      ]
+    }
+  },
+  {
+    "id": "blue_elephant_thriller",
+    "name": "Deep Hallucination",
+    "subtitle": "Psychological Egyptian Thriller (Kurd / Ayoub)",
+    "scenePrompt": "Shadows warp inside an empty hospital corridor as fragments of memory collide with an hypnotic pulse.",
+    "plan": {
+      "title": "Deep Hallucination",
+      "mood": "dark_tension",
+      "bpm": 88,
+      "key": "Dm",
+      "maqam": "kurd",
+      "acousticSpace": "chamber_hall",
+      "easternRhythm": "ayoub",
+      "form": "rondo_suspense",
+      "durationSec": 40,
+      "chords": ["Dm", "Eb", "Cm", "Dm"],
+      "timeline": [
+        { "sec": 0, "energy": 0.2, "tension": 0.7, "layers": ["drone", "piano"], "motion": "static", "transition": "none" },
+        { "sec": 11, "energy": 0.45, "tension": 0.82, "layers": ["drone", "pizzicato", "cello", "piano"], "motion": "pulse", "transition": "swell" },
+        { "sec": 22, "energy": 0.72, "tension": 0.92, "layers": ["drone", "ostinato_strings", "cello", "epic_drums", "choir"], "motion": "driving", "transition": "riser" },
+        { "sec": 33, "energy": 0.18, "tension": 0.65, "layers": ["drone", "piano"], "motion": "static", "transition": "drop_silence" }
+      ]
+    }
+  },
+  {
+    "id": "lacrimosa_elegy",
+    "name": "Lacrimosa Elegy",
+    "subtitle": "Sacred 6/8 Choral & Strings Lament",
+    "scenePrompt": "Candlelight flickers across a cavernous stone nave as slow mourning strings give way to a towering choir.",
+    "plan": {
+      "title": "Lacrimosa Elegy",
+      "mood": "drama",
+      "bpm": 68,
+      "key": "Dm",
+      "acousticSpace": "grand_cathedral",
+      "timeSignature": "6/8",
+      "form": "arch_build",
+      "durationSec": 42,
+      "chords": ["Dm", "Bb", "Gm", "A7"],
+      "timeline": [
+        { "sec": 0, "energy": 0.22, "tension": 0.48, "layers": ["full_strings", "cello"], "motion": "flowing", "transition": "none" },
+        { "sec": 14, "energy": 0.55, "tension": 0.62, "layers": ["full_strings", "cello", "choir"], "motion": "flowing", "transition": "swell" },
+        { "sec": 26, "energy": 0.82, "tension": 0.72, "layers": ["drone", "full_strings", "cello", "choir", "brass"], "motion": "pulse", "transition": "swell" },
+        { "sec": 35, "energy": 0.24, "tension": 0.3, "layers": ["full_strings", "choir"], "motion": "static", "transition": "none" }
+      ]
+    }
+  },
+  {
+    "id": "cinematic_waltz",
+    "name": "Lantern Waltz",
+    "subtitle": "Refined 3/4 Piano, Cello & Woodwinds",
+    "scenePrompt": "Warm paper lanterns drift over a quiet river while a nostalgic waltz turns between piano and flute.",
+    "plan": {
+      "title": "Lantern Waltz",
+      "mood": "drama",
+      "bpm": 96,
+      "key": "Am",
+      "acousticSpace": "opera_hall",
+      "timeSignature": "3/4",
+      "form": "theme_variations",
+      "durationSec": 36,
+      "chords": ["Am", "F", "Dm", "E7"],
+      "timeline": [
+        { "sec": 0, "energy": 0.28, "tension": 0.25, "layers": ["piano"], "motion": "flowing", "transition": "none" },
+        { "sec": 10, "energy": 0.5, "tension": 0.32, "layers": ["piano", "cello", "woodwinds"], "motion": "flowing", "transition": "swell" },
+        { "sec": 20, "energy": 0.74, "tension": 0.4, "layers": ["piano", "cello", "full_strings", "woodwinds"], "motion": "flowing", "transition": "swell" },
+        { "sec": 30, "energy": 0.3, "tension": 0.15, "layers": ["piano", "woodwinds"], "motion": "static", "transition": "none" }
+      ]
+    }
+  },
+  {
+    "id": "nocturne_solo",
+    "name": "Nocturne in Shadow",
+    "subtitle": "Intimate Rubato Grand Piano Solo",
+    "scenePrompt": "A single pianist plays by moonlight in a quiet wood-paneled room, letting every chord breathe.",
+    "plan": {
+      "title": "Nocturne in Shadow",
+      "mood": "drama",
+      "bpm": 66,
+      "key": "Cm",
+      "acousticSpace": "chamber_hall",
+      "form": "theme_variations",
+      "durationSec": 36,
+      "chords": ["Cm", "Ab", "Fm", "G7"],
+      "timeline": [
+        { "sec": 0, "energy": 0.22, "tension": 0.3, "layers": ["piano"], "motion": "flowing", "transition": "none" },
+        { "sec": 14, "energy": 0.48, "tension": 0.48, "layers": ["piano"], "motion": "flowing", "transition": "swell" },
+        { "sec": 26, "energy": 0.24, "tension": 0.2, "layers": ["piano"], "motion": "static", "transition": "none" }
+      ]
+    }
+  },
+  {
+    "id": "interstellar_organ",
+    "name": "Event Horizon",
+    "subtitle": "Cosmic Build with Strings, Brass & Choir",
+    "scenePrompt": "A vessel crosses the silent perimeter of a massive star as the orchestra swells into pure awe.",
+    "plan": {
+      "title": "Event Horizon",
+      "mood": "suspense_to_epic",
+      "bpm": 84,
+      "key": "Am",
+      "acousticSpace": "grand_cathedral",
+      "form": "arch_build",
+      "durationSec": 48,
+      "chords": ["Am", "F", "C", "G"],
+      "timeline": [
+        { "sec": 0, "energy": 0.18, "tension": 0.45, "layers": ["drone", "piano"], "motion": "static", "transition": "none" },
+        { "sec": 12, "energy": 0.45, "tension": 0.58, "layers": ["drone", "piano", "ostinato_strings"], "motion": "pulse", "transition": "swell" },
+        { "sec": 24, "energy": 0.88, "tension": 0.68, "layers": ["drone", "piano", "ostinato_strings", "full_strings", "brass", "choir"], "motion": "driving", "transition": "impact" },
+        { "sec": 38, "energy": 0.32, "tension": 0.25, "layers": ["drone", "full_strings", "piano"], "motion": "static", "transition": "none" }
+      ]
+    }
   }
 ]

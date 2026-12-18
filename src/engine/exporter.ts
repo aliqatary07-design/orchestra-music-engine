@@ -61,7 +61,13 @@ export async function exportScoreToWavWithStats(
   const offlineCtx = new OfflineAudioContext(2, totalFrames, sampleRate);
   const palette = settings.palette ?? "cinematic_orchestra";
   const brightness = Math.max(0, Math.min(1, settings.brightness ?? 0));
-  const graph = createOrchestralGraph(offlineCtx, settings.reverbMix, false, palette);
+  const graph = createOrchestralGraph(
+    offlineCtx,
+    settings.reverbMix,
+    false,
+    palette,
+    plan.acousticSpace
+  );
   applyMixerToGraph(graph, mixer);
 
   const destinations = {} as Record<LayerName, AudioNode>;
@@ -76,15 +82,26 @@ export async function exportScoreToWavWithStats(
   });
 
   const bank = new SmplrInstrumentBank(palette, brightness > 0);
-  await bank.load(offlineCtx, destinations, (loadState) => {
-    const ratio =
-      loadState.totalCount > 0 ? loadState.loadedCount / loadState.totalCount : 0;
-    onProgress?.({
-      stage: "loading_samples",
-      percent: 15 + Math.round(ratio * 35),
-      message: `Preparing ${loadState.currentInstrument || "samples"}...`,
-    });
-  });
+  const choirSubDestinations = {
+    choir_bass: graph.choirSubBuses.choir_bass.input,
+    choir_tenor: graph.choirSubBuses.choir_tenor.input,
+    choir_alto: graph.choirSubBuses.choir_alto.input,
+    choir_soprano: graph.choirSubBuses.choir_soprano.input,
+  };
+  await bank.load(
+    offlineCtx,
+    destinations,
+    (loadState) => {
+      const ratio =
+        loadState.totalCount > 0 ? loadState.loadedCount / loadState.totalCount : 0;
+      onProgress?.({
+        stage: "loading_samples",
+        percent: 15 + Math.round(ratio * 35),
+        message: `Preparing ${loadState.currentInstrument || "samples"}...`,
+      });
+    },
+    choirSubDestinations
+  );
 
   onProgress?.({
     stage: "rendering",

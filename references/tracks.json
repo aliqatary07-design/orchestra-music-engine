@@ -1,0 +1,279 @@
+{
+  "generated": "2026-12-18",
+  "note": "Public-domain classical tracks are downloaded to references/public_domain/. Contemporary copyrighted tracks are listed with official search URLs only.",
+  "composers": [
+    {
+      "name": "Hesham Nazih",
+      "name_ar": "هشام نزيه",
+      "category": "egyptian_modern",
+      "copyright": "protected",
+      "style": "Hybrid Western orchestra & choir fused with Egyptian folk instruments (rababa, ney, mizmar, arghoul), electronic sound design, and microtonal/ancient modes",
+      "tracks": [
+        { "title": "The Pharaohs' Golden Parade (Main Theme)", "work": "The Pharaohs' Golden Parade", "mood": ["epic", "historical", "ceremonial"] },
+        { "title": "A Reverence for Isis", "work": "The Pharaohs' Golden Parade", "mood": ["epic", "choral", "ancient"] },
+        { "title": "Moon Knight", "work": "Moon Knight", "mood": ["epic", "mystery", "hybrid"] },
+        { "title": "Summon the Suit", "work": "Moon Knight", "mood": ["action", "tension", "orchestral"] },
+        { "title": "Constellation", "work": "Moon Knight", "mood": ["cosmic", "emotional", "mystery"] },
+        { "title": "The Blue Elephant, Pt. 1", "work": "The Blue Elephant", "mood": ["suspense", "dark", "psychological"] },
+        { "title": "Ibrahim Labyad (Main Theme)", "work": "Ibrahim Labyad", "mood": ["drama", "gritty", "strings"] },
+        { "title": "Torab Al Mas", "work": "Torab Al Mas", "mood": ["mystery", "noir", "rhythmic"] },
+        { "title": "El-Asliyyin", "work": "El-Asliyyin", "mood": ["experimental", "mystery", "electronic"] },
+        { "title": "El-Saba' Wasaya", "work": "El-Saba' Wasaya", "mood": ["spiritual", "mystery", "folk"] }
+      ]
+    },
+    {
+      "name": "Omar Khairat",
+      "name_ar": "عمر خيرت",
+      "category": "egyptian_classical_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Qadiyat Am Ahmed", "mood": ["dramatic", "iconic"] },
+        { "title": "Lailat Al Qabd Ala Fatma", "mood": ["emotional", "orchestral"] },
+        { "title": "Fi Hawaid El Leil", "mood": ["melancholic", "refined"] },
+        { "title": "Khally Balak Men Aqlak", "mood": ["refined", "piano"] },
+        { "title": "Al Bakhil Wa Ana", "mood": ["playful", "orchestral"] },
+        { "title": "Feha Haga Helwa", "work": "Assal Eswed", "mood": ["nostalgic", "uplifting"] },
+        { "title": "Seraa Al Ahfad", "mood": ["dramatic", "orchestral"] },
+        { "title": "Afwan Ayuha Al Qanoun", "mood": ["dramatic", "tension"] },
+        { "title": "Egyptian Overture", "mood": ["epic", "ceremonial"] }
+      ]
+    },
+    {
+      "name": "Rageh Daoud",
+      "name_ar": "راجح داوود",
+      "category": "egyptian_classical_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Passacaglia", "work": "El-Kit Kat", "mood": ["classical", "philosophical"] },
+        { "title": "Ard El Khof", "work": "Ard El Khof", "mood": ["dark", "existential"] },
+        { "title": "Sareq El Farah", "work": "Sareq El Farah", "mood": ["poetic", "melancholic"] },
+        { "title": "Ard El Ahlam", "work": "Ard El Ahlam", "mood": ["nostalgic", "intimate"] },
+        { "title": "Al Raie Wal Nisaa", "work": "Al Raie Wal Nisaa", "mood": ["drama", "strings"] },
+        { "title": "Hawanem Garden City", "work": "Hawanem Garden City", "mood": ["classical", "elegant"] }
+      ]
+    },
+    {
+      "name": "Yasser Abdelrahman",
+      "name_ar": "ياسر عبد الرحمن",
+      "category": "egyptian_classical_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Al Mal Wal Banoun", "mood": ["epic", "dramatic"] },
+        { "title": "Al Daw Al Shared", "mood": ["emotional", "strings", "upper_egypt"] },
+        { "title": "Al Waseya", "mood": ["historical", "epic"] },
+        { "title": "Nasser 56", "mood": ["epic", "patriotic"] }
+      ]
+    },
+    {
+      "name": "Ammar El Sherei",
+      "name_ar": "عمار الشريعي",
+      "category": "egyptian_classical_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Raafat El Haggan", "mood": ["suspense", "iconic"] },
+        { "title": "Arabesque", "mood": ["heritage", "orchestral"] },
+        { "title": "Hadith El Sabah Wal Masaa", "mood": ["nostalgic", "drama"] },
+        { "title": "Al Shahd Wal Domou", "mood": ["dramatic", "emotional"] },
+        { "title": "Zizinia", "mood": ["mediterranean", "historical"] },
+        { "title": "Al Baree", "mood": ["tension", "drama"] }
+      ]
+    },
+    {
+      "name": "Khaled Hammad",
+      "name_ar": "خالد حماد",
+      "category": "egyptian_modern",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Saeedi Fe El Gameaa El Amrekeya", "mood": ["energetic", "modern"] },
+        { "title": "Hammam Fi Amsterdam", "mood": ["rhythmic", "uplifting"] },
+        { "title": "Omaret Yacoubian", "mood": ["dramatic", "orchestral"] },
+        { "title": "Saheb El Maqam", "mood": ["spiritual", "modern"] }
+      ]
+    },
+    {
+      "name": "Michel El Masry",
+      "name_ar": "ميشيل المصري",
+      "category": "egyptian_classical_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Layaly El Helmya", "mood": ["iconic", "nostalgic"] },
+        { "title": "El Aela", "mood": ["warm", "drama"] },
+        { "title": "Waman Allazi La Yuheb Fatma", "mood": ["romantic", "melancholic"] }
+      ]
+    },
+    {
+      "name": "Ludwig van Beethoven",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Symphony No. 5 in C Minor", "mood": ["epic", "dramatic"] },
+        { "title": "Symphony No. 9 (Ode to Joy)", "mood": ["triumphant", "choral"] },
+        { "title": "Moonlight Sonata (Op. 27 No. 2)", "mood": ["melancholic", "piano"] },
+        { "title": "Symphony No. 7 (Allegretto)", "mood": ["dramatic", "slow_build"] },
+        { "title": "Fur Elise", "mood": ["intimate", "piano"] }
+      ]
+    },
+    {
+      "name": "Wolfgang Amadeus Mozart",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Requiem in D Minor (Lacrimosa)", "mood": ["tragic", "choral"] },
+        { "title": "Symphony No. 40 in G Minor", "mood": ["urgent", "classical"] },
+        { "title": "Eine kleine Nachtmusik", "mood": ["bright", "classical"] },
+        { "title": "Piano Concerto No. 21", "mood": ["refined", "emotional"] }
+      ]
+    },
+    {
+      "name": "Johann Sebastian Bach",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Cello Suite No. 1 in G Major", "mood": ["contemplative", "solo_cello"] },
+        { "title": "Brandenburg Concerto No. 3", "mood": ["energetic", "baroque"] },
+        { "title": "Air on the G String", "mood": ["calm", "strings"] },
+        { "title": "Toccata and Fugue in D Minor", "mood": ["dramatic", "dark", "organ"] }
+      ]
+    },
+    {
+      "name": "Frédéric Chopin",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Nocturne in E-flat Major, Op. 9 No. 2", "mood": ["romantic", "piano"] },
+        { "title": "Nocturne in C-sharp Minor", "mood": ["melancholic", "piano"] },
+        { "title": "Ballade No. 1 in G Minor", "mood": ["dramatic", "piano"] }
+      ]
+    },
+    {
+      "name": "Pyotr Ilyich Tchaikovsky",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Swan Lake (Main Theme)", "mood": ["dramatic", "epic"] },
+        { "title": "The Nutcracker (Dance of the Sugar Plum Fairy)", "mood": ["whimsical", "mystery"] },
+        { "title": "1812 Overture", "mood": ["epic", "grand"] },
+        { "title": "Symphony No. 6 (Pathétique)", "mood": ["tragic", "emotional"] }
+      ]
+    },
+    {
+      "name": "Claude Debussy",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "Clair de Lune", "mood": ["dreamy", "impressionist"] },
+        { "title": "Arabesque No. 1", "mood": ["flowing", "refined"] },
+        { "title": "La Mer", "mood": ["orchestral", "expansive"] }
+      ]
+    },
+    {
+      "name": "Antonio Vivaldi",
+      "category": "classical_public_domain",
+      "copyright": "public_domain",
+      "tracks": [
+        { "title": "The Four Seasons: Winter", "mood": ["tense", "sharp"] },
+        { "title": "The Four Seasons: Summer (Presto)", "mood": ["fast_action", "stormy"] },
+        { "title": "The Four Seasons: Spring", "mood": ["bright", "strings"] }
+      ]
+    },
+    {
+      "name": "Ennio Morricone",
+      "category": "international_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "The Ecstasy of Gold", "work": "The Good, the Bad and the Ugly", "mood": ["epic", "climax"] },
+        { "title": "Gabriel's Oboe", "work": "The Mission", "mood": ["spiritual", "emotional"] },
+        { "title": "Cinema Paradiso (Love Theme)", "work": "Cinema Paradiso", "mood": ["nostalgic", "warm"] },
+        { "title": "Chi Mai", "mood": ["dramatic", "timeless"] }
+      ]
+    },
+    {
+      "name": "Hans Zimmer",
+      "category": "international_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Time", "work": "Inception", "mood": ["slow_build", "epic", "emotional"] },
+        { "title": "Cornfield Chase", "work": "Interstellar", "mood": ["kinetic", "organ", "awe"] },
+        { "title": "Now We Are Free", "work": "Gladiator", "mood": ["epic", "emotional"] },
+        { "title": "Why So Serious?", "work": "The Dark Knight", "mood": ["suspense", "dark", "hybrid"] },
+        { "title": "Chevaliers de Sangreal", "work": "The Da Vinci Code", "mood": ["mystery", "choral", "build"] }
+      ]
+    },
+    {
+      "name": "John Williams",
+      "category": "international_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Schindler's List (Main Theme)", "mood": ["tragic", "violin"] },
+        { "title": "Imperial March", "work": "Star Wars", "mood": ["menacing", "brass"] },
+        { "title": "Jurassic Park (Main Theme)", "mood": ["wonder", "orchestral"] },
+        { "title": "Hedwig's Theme", "work": "Harry Potter", "mood": ["mystery", "whimsical"] }
+      ]
+    },
+    {
+      "name": "Max Richter",
+      "category": "neoclassical_minimalist",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "On the Nature of Daylight", "mood": ["melancholic", "strings"] },
+        { "title": "November", "mood": ["kinetic", "tension"] },
+        { "title": "The Departure", "work": "The Leftovers", "mood": ["piano", "somber"] },
+        { "title": "Mercy", "mood": ["minimalist", "emotional"] }
+      ]
+    },
+    {
+      "name": "Ludovico Einaudi",
+      "category": "neoclassical_minimalist",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Nuvole Bianche", "mood": ["piano", "intimate"] },
+        { "title": "Experience", "mood": ["build", "emotional", "strings"] },
+        { "title": "Una Mattina", "work": "The Intouchables", "mood": ["warm", "piano"] },
+        { "title": "Divenire", "mood": ["minimalist", "build"] }
+      ]
+    },
+    {
+      "name": "Ryuichi Sakamoto",
+      "category": "neoclassical_minimalist",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Merry Christmas, Mr. Lawrence", "mood": ["melancholic", "iconic"] },
+        { "title": "The Last Emperor (Main Theme)", "mood": ["epic", "eastern"] },
+        { "title": "The Revenant (Main Theme)", "mood": ["ambient", "dark"] },
+        { "title": "Energy Flow", "mood": ["calm", "piano"] }
+      ]
+    },
+    {
+      "name": "Joe Hisaishi",
+      "category": "neoclassical_minimalist",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "One Summer's Day", "work": "Spirited Away", "mood": ["nostalgic", "piano"] },
+        { "title": "Merry-Go-Round of Life", "work": "Howl's Moving Castle", "mood": ["waltz", "orchestral"] },
+        { "title": "Path of the Wind", "work": "My Neighbor Totoro", "mood": ["whimsical", "minimalist"] },
+        { "title": "Ashitaka and San", "work": "Princess Mononoke", "mood": ["epic", "emotional"] }
+      ]
+    },
+    {
+      "name": "Jóhann Jóhannsson",
+      "category": "neoclassical_minimalist",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Heptapod B", "work": "Arrival", "mood": ["mystery", "atmospheric"] },
+        { "title": "The Beast", "work": "Sicario", "mood": ["dark", "tension", "sub"] },
+        { "title": "A Model of the Universe", "work": "The Theory of Everything", "mood": ["wonder", "minimalist"] },
+        { "title": "Flight from the City", "mood": ["somber", "piano", "strings"] }
+      ]
+    },
+    {
+      "name": "Howard Shore",
+      "category": "international_film",
+      "copyright": "protected",
+      "tracks": [
+        { "title": "Concerning Hobbits", "work": "The Lord of the Rings", "mood": ["warm", "folk"] },
+        { "title": "The Bridge of Khazad-dum", "work": "The Lord of the Rings", "mood": ["epic", "choral", "action"] },
+        { "title": "The Lighting of the Beacons", "work": "The Return of the King", "mood": ["heroic", "build"] }
+      ]
+    }
+  ]
+}

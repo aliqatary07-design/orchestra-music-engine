@@ -1,0 +1,47 @@
+{
+  "source": "onset_fallback",
+  "median_beat_sec": 0.325,
+  "steps": [
+    {
+      "beat": 0.0,
+      "durBeats": 0.43,
+      "accent": 0.6
+    },
+    {
+      "beat": 0.43,
+      "durBeats": 2.0,
+      "accent": 0.75
+    },
+    {
+      "beat": 2.5,
+      "durBeats": 2.0,
+      "accent": 0.66
+    },
+    {
+      "beat": 4.71,
+      "durBeats": 0.71,
+      "accent": 1.0
+    },
+    {
+      "beat": 5.43,
+      "durBeats": 1.0,
+      "accent": 0.83
+    },
+    {
+      "beat": 6.43,
+      "durBeats": 2.0,
+      "accent": 0.6
+    },
+    {
+      "beat": 18.57,
+      "durBeats": 0.86,
+      "accent": 0.68
+    },
+    {
+      "beat": 19.43,
+      "durBeats": 1.0,
+      "accent": 0.65
+    }
+  ],
+  "file": "mozart_lacrimosa.ogg"
+}

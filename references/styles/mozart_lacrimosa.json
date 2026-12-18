@@ -1,0 +1,27 @@
+{
+  "source_file": "mozart_lacrimosa.ogg",
+  "acoustic_metrics": {
+    "crest_factor_db": 22.7,
+    "dynamic_spread_p95_p10_db": 29.16,
+    "breath_below_minus32db_pct": 41.8,
+    "spectral_centroid_mean_hz": 1010.0,
+    "spectral_centroid_std_hz": 357.5,
+    "air_6k_plus_pct": 0.0,
+    "ioi_cv_rubato": 0.771,
+    "estimated_key": "D minor",
+    "chroma_entropy_bits": 3.48,
+    "bands_pct": {
+      "sub_bass_20_120": 2.6,
+      "low_mid_120_400": 9.7,
+      "mid_400_2000": 85.0,
+      "upper_mid_2k_6k": 2.7,
+      "air_6k_plus": 0.0
+    }
+  },
+  "engine_recommendations": {
+    "acousticSpace": "grand_cathedral",
+    "humanization": 0.69,
+    "reverbMix": 0.77,
+    "palette": "cinematic_orchestra"
+  }
+}

@@ -1,5 +1,11 @@
 import { Code2 } from "lucide-react";
 import { CINEMATIC_PRESETS } from "../engine/presets";
+import type {
+  AcousticSpaceType,
+  EasternMaqamType,
+  EasternRhythmType,
+  TimeSignatureType,
+} from "../engine/types";
 
 interface DirectorBarProps {
   durationSec: number;
@@ -9,9 +15,21 @@ interface DirectorBarProps {
   isInspectorOpen: boolean;
   onToggleInspector: () => void;
   tokenCount: number;
+  acousticSpace?: AcousticSpaceType;
+  onAcousticSpaceChange?: (space: AcousticSpaceType | undefined) => void;
+  maqam?: EasternMaqamType;
+  onMaqamChange?: (maqam: EasternMaqamType | undefined) => void;
+  easternRhythm?: EasternRhythmType;
+  onEasternRhythmChange?: (rhythm: EasternRhythmType | undefined) => void;
+  timeSignature?: TimeSignatureType;
+  onTimeSignatureChange?: (ts: TimeSignatureType) => void;
 }
 
-const DURATION_OPTIONS = [15, 20, 30, 45, 60, 90, 120];
+const DURATION_OPTIONS = [15, 20, 30, 45, 60, 90, 120, 150];
+const SPACE_OPTIONS: AcousticSpaceType[] = ["opera_hall", "chamber_hall", "grand_cathedral", "dry_studio"];
+const MAQAM_OPTIONS: EasternMaqamType[] = ["hijaz", "nahawand", "kurd", "double_harmonic"];
+const RHYTHM_OPTIONS: EasternRhythmType[] = ["maqsum", "saidi", "ayoub", "samai_10_8"];
+const METER_OPTIONS: TimeSignatureType[] = ["4/4", "3/4", "6/8", "5/4", "10/8"];
 
 export function DirectorBar({
   durationSec,
@@ -21,6 +39,14 @@ export function DirectorBar({
   isInspectorOpen,
   onToggleInspector,
   tokenCount,
+  acousticSpace,
+  onAcousticSpaceChange,
+  maqam,
+  onMaqamChange,
+  easternRhythm,
+  onEasternRhythmChange,
+  timeSignature = "4/4",
+  onTimeSignatureChange,
 }: DirectorBarProps) {
   return (
     <header className="border-b border-[#22252f] bg-[#101218] px-4 py-3 sm:px-6">
@@ -83,6 +109,79 @@ export function DirectorBar({
               ))}
             </select>
           </div>
+
+          {onMaqamChange && (
+            <div className="flex items-center gap-1.5 rounded border border-[#252936] bg-[#151821] px-2.5 py-1.5">
+              <span className="text-[11px] font-medium text-[#7c8396]">Maqam</span>
+              <select
+                value={maqam ?? ""}
+                onChange={(e) =>
+                  onMaqamChange((e.target.value || undefined) as EasternMaqamType | undefined)
+                }
+                className="bg-transparent text-xs text-[#eceef2] focus:outline-none"
+                aria-label="Maqam"
+              >
+                <option value="" className="bg-[#151821]">Western</option>
+                {MAQAM_OPTIONS.map((m) => (
+                  <option key={m} value={m} className="bg-[#151821]">{m}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {onAcousticSpaceChange && (
+            <div className="flex items-center gap-1.5 rounded border border-[#252936] bg-[#151821] px-2.5 py-1.5">
+              <span className="text-[11px] font-medium text-[#7c8396]">Hall</span>
+              <select
+                value={acousticSpace ?? ""}
+                onChange={(e) =>
+                  onAcousticSpaceChange((e.target.value || undefined) as AcousticSpaceType | undefined)
+                }
+                className="bg-transparent text-xs text-[#eceef2] focus:outline-none"
+                aria-label="Acoustic Hall"
+              >
+                <option value="" className="bg-[#151821]">Auto</option>
+                {SPACE_OPTIONS.map((s) => (
+                  <option key={s} value={s} className="bg-[#151821]">{s}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {onEasternRhythmChange && (
+            <div className="flex items-center gap-1.5 rounded border border-[#252936] bg-[#151821] px-2.5 py-1.5">
+              <span className="text-[11px] font-medium text-[#7c8396]">Rhythm</span>
+              <select
+                value={easternRhythm ?? ""}
+                onChange={(e) =>
+                  onEasternRhythmChange((e.target.value || undefined) as EasternRhythmType | undefined)
+                }
+                className="bg-transparent text-xs text-[#eceef2] focus:outline-none"
+                aria-label="Eastern Rhythm"
+              >
+                <option value="" className="bg-[#151821]">Standard</option>
+                {RHYTHM_OPTIONS.map((r) => (
+                  <option key={r} value={r} className="bg-[#151821]">{r}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {onTimeSignatureChange && (
+            <div className="flex items-center gap-1.5 rounded border border-[#252936] bg-[#151821] px-2.5 py-1.5">
+              <span className="text-[11px] font-medium text-[#7c8396]">Meter</span>
+              <select
+                value={timeSignature}
+                onChange={(e) => onTimeSignatureChange(e.target.value as TimeSignatureType)}
+                className="bg-transparent font-mono text-xs text-[#eceef2] focus:outline-none"
+                aria-label="Time Signature"
+              >
+                {METER_OPTIONS.map((ts) => (
+                  <option key={ts} value={ts} className="bg-[#151821]">{ts}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <button
             type="button"

@@ -1,12 +1,33 @@
 import { ALL_LAYERS } from "./types";
 import type {
+  AcousticSpaceType,
+  ChoirStyleType,
+  EasternMaqamType,
+  EasternRhythmType,
+  EntryStyle,
+  ExitStyle,
   LayerName,
   MoodType,
   MotionType,
+  MusicalFormType,
   ScorePlan,
+  TimeSignatureType,
   TimelineSection,
   TransitionCue,
+  VocalGenderType,
 } from "./types";
+
+const VALID_CHOIR_STYLES: ChoirStyleType[] = ["epic_satb", "viking_war", "eastern", "sacred", "whisper", "chant"];
+const VALID_VOCAL_GENDERS: VocalGenderType[] = ["mixed", "male_only", "female_only", "call_response"];
+
+const VALID_ENTRY_STYLES: EntryStyle[] = ["auto", "fade", "immediate", "marcato", "swell"];
+const VALID_EXIT_STYLES: ExitStyle[] = ["auto", "fade", "ring", "cut"];
+
+const VALID_MAQAMS: EasternMaqamType[] = ["hijaz", "nahawand", "kurd", "double_harmonic"];
+const VALID_SPACES: AcousticSpaceType[] = ["dry_studio", "chamber_hall", "opera_hall", "grand_cathedral"];
+const VALID_EASTERN_RHYTHMS: EasternRhythmType[] = ["maqsum", "saidi", "ayoub", "samai_10_8"];
+const VALID_TIME_SIGNATURES: TimeSignatureType[] = ["4/4", "3/4", "6/8", "5/4", "10/8"];
+const VALID_FORMS: MusicalFormType[] = ["loop", "theme_variations", "arch_build", "rondo_suspense"];
 
 const VALID_MOODS: MoodType[] = [
   "suspense",
@@ -191,7 +212,7 @@ export function sanitizeScorePlan(
         strict
       );
 
-      return {
+      const section: TimelineSection = {
         sec,
         energy,
         tension,
@@ -199,6 +220,13 @@ export function sanitizeScorePlan(
         motion,
         transition,
       };
+      if (typeof s.entryStyle === "string" && VALID_ENTRY_STYLES.includes(s.entryStyle as EntryStyle)) {
+        section.entryStyle = s.entryStyle as EntryStyle;
+      }
+      if (typeof s.exitStyle === "string" && VALID_EXIT_STYLES.includes(s.exitStyle as ExitStyle)) {
+        section.exitStyle = s.exitStyle as ExitStyle;
+      }
+      return section;
     })
     .sort((a, b) => a.sec - b.sec);
 
@@ -206,7 +234,7 @@ export function sanitizeScorePlan(
     timeline[0].sec = 0;
   }
 
-  return {
+  const result: ScorePlan = {
     title,
     mood,
     bpm,
@@ -215,6 +243,28 @@ export function sanitizeScorePlan(
     chords,
     timeline,
   };
+  if (typeof obj.maqam === "string" && VALID_MAQAMS.includes(obj.maqam as EasternMaqamType)) {
+    result.maqam = obj.maqam as EasternMaqamType;
+  }
+  if (typeof obj.acousticSpace === "string" && VALID_SPACES.includes(obj.acousticSpace as AcousticSpaceType)) {
+    result.acousticSpace = obj.acousticSpace as AcousticSpaceType;
+  }
+  if (typeof obj.easternRhythm === "string" && VALID_EASTERN_RHYTHMS.includes(obj.easternRhythm as EasternRhythmType)) {
+    result.easternRhythm = obj.easternRhythm as EasternRhythmType;
+  }
+  if (typeof obj.timeSignature === "string" && VALID_TIME_SIGNATURES.includes(obj.timeSignature as TimeSignatureType)) {
+    result.timeSignature = obj.timeSignature as TimeSignatureType;
+  }
+  if (typeof obj.form === "string" && VALID_FORMS.includes(obj.form as MusicalFormType)) {
+    result.form = obj.form as MusicalFormType;
+  }
+  if (typeof obj.choirStyle === "string" && VALID_CHOIR_STYLES.includes(obj.choirStyle as ChoirStyleType)) {
+    result.choirStyle = obj.choirStyle as ChoirStyleType;
+  }
+  if (typeof obj.vocalGender === "string" && VALID_VOCAL_GENDERS.includes(obj.vocalGender as VocalGenderType)) {
+    result.vocalGender = obj.vocalGender as VocalGenderType;
+  }
+  return result;
 }
 
 export function estimateScoreTokens(plan: ScorePlan): {

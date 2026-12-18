@@ -231,6 +231,22 @@ export function App() {
         isInspectorOpen={isInspectorOpen}
         onToggleInspector={() => setIsInspectorOpen((v) => !v)}
         tokenCount={tokenCount}
+        acousticSpace={plan.acousticSpace}
+        onAcousticSpaceChange={(acousticSpace) => {
+          setPlan((prev) => ({ ...prev, acousticSpace }));
+        }}
+        maqam={plan.maqam}
+        onMaqamChange={(maqam) => {
+          setPlan((prev) => ({ ...prev, maqam }));
+        }}
+        easternRhythm={plan.easternRhythm}
+        onEasternRhythmChange={(easternRhythm) => {
+          setPlan((prev) => ({ ...prev, easternRhythm }));
+        }}
+        timeSignature={plan.timeSignature ?? "4/4"}
+        onTimeSignatureChange={(timeSignature) => {
+          setPlan((prev) => ({ ...prev, timeSignature }));
+        }}
       />
 
       {errorBanner && (
