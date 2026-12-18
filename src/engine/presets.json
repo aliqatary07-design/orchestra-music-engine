@@ -1,0 +1,650 @@
+[
+  {
+    "id": "suspense",
+    "name": "Shadow Protocol",
+    "subtitle": "Suspense & Covert Tension",
+    "scenePrompt": "A lone operative infiltrates a dimly lit archive at night, discovering a hidden dossier as footsteps echo down the corridor.",
+    "plan": {
+      "title": "Shadow Protocol",
+      "mood": "suspense",
+      "bpm": 74,
+      "key": "Dm",
+      "durationSec": 45,
+      "chords": [
+        "Dm",
+        "Bb",
+        "Gm",
+        "A7"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.16,
+          "tension": 0.55,
+          "layers": [
+            "drone",
+            "piano"
+          ],
+          "motion": "static",
+          "transition": "none"
+        },
+        {
+          "sec": 12,
+          "energy": 0.34,
+          "tension": 0.72,
+          "layers": [
+            "drone",
+            "piano",
+            "pizzicato",
+            "cello"
+          ],
+          "motion": "pulse",
+          "transition": "swell"
+        },
+        {
+          "sec": 26,
+          "energy": 0.56,
+          "tension": 0.86,
+          "layers": [
+            "drone",
+            "pizzicato",
+            "cello",
+            "ostinato_strings",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 38,
+          "energy": 0.22,
+          "tension": 0.65,
+          "layers": [
+            "drone",
+            "piano",
+            "cello"
+          ],
+          "motion": "static",
+          "transition": "drop_silence"
+        }
+      ]
+    }
+  },
+  {
+    "id": "drama",
+    "name": "Letters in the Rain",
+    "subtitle": "Emotional Drama & Storytelling",
+    "scenePrompt": "Two estranged siblings reunite at an old train station, reading a letter left behind by their late father.",
+    "plan": {
+      "title": "Letters in the Rain",
+      "mood": "drama",
+      "bpm": 82,
+      "key": "Am",
+      "durationSec": 60,
+      "chords": [
+        "Am",
+        "F",
+        "C",
+        "G"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.2,
+          "tension": 0.25,
+          "layers": [
+            "piano"
+          ],
+          "motion": "flowing",
+          "transition": "none"
+        },
+        {
+          "sec": 14,
+          "energy": 0.4,
+          "tension": 0.35,
+          "layers": [
+            "piano",
+            "cello"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 30,
+          "energy": 0.68,
+          "tension": 0.45,
+          "layers": [
+            "piano",
+            "cello",
+            "full_strings",
+            "light_perc"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 46,
+          "energy": 0.82,
+          "tension": 0.3,
+          "layers": [
+            "piano",
+            "cello",
+            "full_strings",
+            "brass"
+          ],
+          "motion": "flowing",
+          "transition": "impact"
+        }
+      ]
+    }
+  },
+  {
+    "id": "epic_reveal",
+    "name": "Horizon Dawn",
+    "subtitle": "Suspense to Epic Reveal",
+    "scenePrompt": "A spacecraft emerges from a dark nebula, slowly revealing a golden ringed planet bathed in starlight.",
+    "plan": {
+      "title": "Horizon Dawn",
+      "mood": "suspense_to_epic",
+      "bpm": 96,
+      "key": "Cm",
+      "durationSec": 60,
+      "chords": [
+        "Cm",
+        "Ab",
+        "Eb",
+        "Bb"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.18,
+          "tension": 0.6,
+          "layers": [
+            "drone",
+            "piano"
+          ],
+          "motion": "static",
+          "transition": "none"
+        },
+        {
+          "sec": 14,
+          "energy": 0.42,
+          "tension": 0.7,
+          "layers": [
+            "drone",
+            "piano",
+            "ostinato_strings",
+            "light_perc"
+          ],
+          "motion": "pulse",
+          "transition": "swell"
+        },
+        {
+          "sec": 28,
+          "energy": 0.72,
+          "tension": 0.55,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "full_strings",
+            "cello",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 42,
+          "energy": 0.96,
+          "tension": 0.35,
+          "layers": [
+            "drone",
+            "full_strings",
+            "ostinato_strings",
+            "brass",
+            "choir",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fast_action",
+    "name": "Kinetic Pursuit",
+    "subtitle": "Fast Action & High Hype",
+    "scenePrompt": "High-speed rooftop chase through neon-lit rain as helicopters lock spotlights onto the runner.",
+    "plan": {
+      "title": "Kinetic Pursuit",
+      "mood": "epic_action",
+      "bpm": 132,
+      "key": "Em",
+      "durationSec": 45,
+      "chords": [
+        "Em",
+        "C",
+        "Am",
+        "B7"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.55,
+          "tension": 0.7,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        },
+        {
+          "sec": 12,
+          "energy": 0.78,
+          "tension": 0.8,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "brass",
+            "light_perc",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 24,
+          "energy": 0.45,
+          "tension": 0.88,
+          "layers": [
+            "drone",
+            "pizzicato",
+            "cello",
+            "light_perc"
+          ],
+          "motion": "pulse",
+          "transition": "drop_silence"
+        },
+        {
+          "sec": 32,
+          "energy": 0.98,
+          "tension": 0.75,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mystery",
+    "name": "Cold Case File",
+    "subtitle": "Mystery & Investigation",
+    "scenePrompt": "A detective pieces together encrypted photographs on a corkboard while the clock ticks past midnight.",
+    "plan": {
+      "title": "Cold Case File",
+      "mood": "dark_tension",
+      "bpm": 88,
+      "key": "F#m",
+      "durationSec": 50,
+      "chords": [
+        "F#m",
+        "D",
+        "Bm",
+        "C#7"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.22,
+          "tension": 0.62,
+          "layers": [
+            "drone",
+            "pizzicato"
+          ],
+          "motion": "pulse",
+          "transition": "none"
+        },
+        {
+          "sec": 14,
+          "energy": 0.38,
+          "tension": 0.68,
+          "layers": [
+            "drone",
+            "pizzicato",
+            "piano",
+            "light_perc"
+          ],
+          "motion": "pulse",
+          "transition": "swell"
+        },
+        {
+          "sec": 28,
+          "energy": 0.58,
+          "tension": 0.82,
+          "layers": [
+            "drone",
+            "pizzicato",
+            "piano",
+            "cello",
+            "ostinato_strings"
+          ],
+          "motion": "driving",
+          "transition": "swell"
+        },
+        {
+          "sec": 40,
+          "energy": 0.32,
+          "tension": 0.75,
+          "layers": [
+            "drone",
+            "piano",
+            "cello"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  },
+  {
+    "id": "emotional_climax",
+    "name": "The Last Goodbye",
+    "subtitle": "Uplifting Motion & Climax",
+    "scenePrompt": "After years of struggle, the runner crosses the finish line as the crowd rises and sunrise breaks over the stadium.",
+    "plan": {
+      "title": "The Last Goodbye",
+      "mood": "uplifting_motion",
+      "bpm": 92,
+      "key": "G",
+      "durationSec": 60,
+      "chords": [
+        "G",
+        "D",
+        "Em",
+        "C"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.25,
+          "tension": 0.15,
+          "layers": [
+            "piano",
+            "cello"
+          ],
+          "motion": "flowing",
+          "transition": "none"
+        },
+        {
+          "sec": 15,
+          "energy": 0.5,
+          "tension": 0.22,
+          "layers": [
+            "piano",
+            "cello",
+            "full_strings",
+            "light_perc"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 32,
+          "energy": 0.88,
+          "tension": 0.25,
+          "layers": [
+            "piano",
+            "full_strings",
+            "ostinato_strings",
+            "brass",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 48,
+          "energy": 0.42,
+          "tension": 0.1,
+          "layers": [
+            "piano",
+            "cello",
+            "full_strings"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tech_commercial_128",
+    "name": "Tech Commercial 128",
+    "subtitle": "Modern Commercial & Motion-Graphic Groove",
+    "scenePrompt": "Sleek product showcase with crisp kinetic typography, rapid feature cuts, and a bright energetic hero reveal.",
+    "plan": {
+      "title": "Tech Commercial 128",
+      "mood": "uplifting_motion",
+      "bpm": 128,
+      "key": "Am",
+      "durationSec": 20,
+      "chords": [
+        "Am",
+        "F",
+        "C",
+        "G"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.42,
+          "tension": 0.28,
+          "layers": [
+            "drone",
+            "piano",
+            "pizzicato",
+            "light_perc"
+          ],
+          "motion": "pulse",
+          "transition": "none"
+        },
+        {
+          "sec": 6,
+          "energy": 0.72,
+          "tension": 0.36,
+          "layers": [
+            "drone",
+            "piano",
+            "pizzicato",
+            "ostinato_strings",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 12,
+          "energy": 0.94,
+          "tension": 0.22,
+          "layers": [
+            "drone",
+            "piano",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        },
+        {
+          "sec": 18,
+          "energy": 0.48,
+          "tension": 0.1,
+          "layers": [
+            "piano",
+            "full_strings",
+            "drone"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  },
+  {
+    "id": "editorial_promo",
+    "name": "Editorial Promo",
+    "subtitle": "Minimal Sleek Pulse & Clean Resolve",
+    "scenePrompt": "Minimalist design reel with clean grid transitions, warm human portrait shots, and a confident brand logo resolve.",
+    "plan": {
+      "title": "Editorial Promo",
+      "mood": "uplifting_motion",
+      "bpm": 116,
+      "key": "C",
+      "durationSec": 24,
+      "chords": [
+        "C",
+        "G",
+        "Am",
+        "F"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.3,
+          "tension": 0.18,
+          "layers": [
+            "piano",
+            "pizzicato"
+          ],
+          "motion": "pulse",
+          "transition": "none"
+        },
+        {
+          "sec": 8,
+          "energy": 0.58,
+          "tension": 0.24,
+          "layers": [
+            "drone",
+            "piano",
+            "pizzicato",
+            "cello",
+            "light_perc"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 16,
+          "energy": 0.8,
+          "tension": 0.15,
+          "layers": [
+            "drone",
+            "piano",
+            "cello",
+            "full_strings",
+            "light_perc"
+          ],
+          "motion": "flowing",
+          "transition": "swell"
+        },
+        {
+          "sec": 21,
+          "energy": 0.38,
+          "tension": 0.08,
+          "layers": [
+            "piano",
+            "full_strings"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kinetic_launch",
+    "name": "Kinetic Launch",
+    "subtitle": "Rapid Rhythmic Energy & Logo Drop",
+    "scenePrompt": "High-velocity launch teaser with fast UI motion cuts, building percussion, a split-second silence drop, and bold logo impact.",
+    "plan": {
+      "title": "Kinetic Launch",
+      "mood": "epic_action",
+      "bpm": 132,
+      "key": "Em",
+      "durationSec": 20,
+      "chords": [
+        "Em",
+        "C",
+        "G",
+        "D"
+      ],
+      "timeline": [
+        {
+          "sec": 0,
+          "energy": 0.55,
+          "tension": 0.52,
+          "layers": [
+            "drone",
+            "pizzicato",
+            "ostinato_strings",
+            "light_perc"
+          ],
+          "motion": "driving",
+          "transition": "none"
+        },
+        {
+          "sec": 6,
+          "energy": 0.82,
+          "tension": 0.68,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "light_perc",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "riser"
+        },
+        {
+          "sec": 12,
+          "energy": 0.98,
+          "tension": 0.32,
+          "layers": [
+            "drone",
+            "ostinato_strings",
+            "full_strings",
+            "brass",
+            "epic_drums"
+          ],
+          "motion": "driving",
+          "transition": "impact"
+        },
+        {
+          "sec": 18,
+          "energy": 0.45,
+          "tension": 0.12,
+          "layers": [
+            "drone",
+            "full_strings",
+            "piano"
+          ],
+          "motion": "static",
+          "transition": "none"
+        }
+      ]
+    }
+  }
+]
