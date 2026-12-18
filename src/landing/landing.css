@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --surface-base: #111110;
+    --surface-elevated: #171614;
+    --ink-primary: #F2EFE9;
+    --ink-muted: #9E9A91;
+    --hairline: #262523;
+    --accent-brass: #E5A93C;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--surface-base);
+    color: var(--ink-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-base);
+    color: var(--ink-primary);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2.display-serif, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-brass);
+    outline-offset: 3px;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111110;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2926;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3c37;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

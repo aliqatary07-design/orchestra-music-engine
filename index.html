@@ -3,16 +3,179 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Orchestra Engine — Cinematic Web Audio Studio</title>
+    <title>Orchestra Music Engine — Offline Web Audio Orchestra</title>
+    <meta
+      name="description"
+      content="Offline, 100% API-free Web Audio orchestra and motion-graphic music engine using real sampled instruments, SATB choir, CLI, and MCP server."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <link
+      rel="canonical"
+      href="https://aliqatary07-design.github.io/orchestra-music-engine/"
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Orchestra Music Engine" />
+    <meta
+      property="og:title"
+      content="Orchestra Music Engine — Offline Web Audio Orchestra"
+    />
+    <meta
+      property="og:description"
+      content="Generate deterministic, bar-synced orchestral and motion-graphic music locally using real sampled instruments, 3-row acoustic staging, and SATB choir."
+    />
+    <meta
+      property="og:url"
+      content="https://aliqatary07-design.github.io/orchestra-music-engine/"
+    />
+    <meta
+      property="og:image"
+      content="https://aliqatary07-design.github.io/orchestra-music-engine/assets/hero-banner.jpg"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Orchestra Music Engine — Offline Web Audio Orchestra"
+    />
+    <meta
+      name="twitter:description"
+      content="Offline, 100% API-free Web Audio orchestra and motion-graphic music engine for developers and AI coding agents."
+    />
+    <meta
+      name="twitter:image"
+      content="https://aliqatary07-design.github.io/orchestra-music-engine/assets/hero-banner.jpg"
+    />
+
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Orchestra Music Engine",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Cross-platform (Web Audio, Node.js CLI, MCP)",
+            "softwareVersion": "1.0.0",
+            "license": "https://opensource.org/licenses/MIT",
+            "url": "https://aliqatary07-design.github.io/orchestra-music-engine/",
+            "downloadUrl": "https://github.com/aliqatary07-design/orchestra-music-engine/releases/tag/v1.0.0",
+            "description": "Offline, 100% API-free Web Audio orchestra and motion-graphic music engine using real sampled instruments, 3-row acoustic depth staging, and SATB opera choir counterpoint.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Orchestra Music Engine",
+                "item": "https://aliqatary07-design.github.io/orchestra-music-engine/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Studio DAW",
+                "item": "https://aliqatary07-design.github.io/orchestra-music-engine/studio.html"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Orchestra Music Engine?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Orchestra Music Engine is an offline, 100% API-free Web Audio orchestra and motion-graphic music engine. It separates Musical Direction (a compact ~180-token ScorePlan JSON) from Orchestral Performance using real sampled instruments cached locally under .cache/soundfonts/."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Orchestra Music Engine require external AI APIs or internet access at runtime?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Everything runs locally and deterministically with zero external LLM APIs or runtime CDN dependencies. Once sample libraries are cached locally, CLI rendering, MCP generation, and --embed-js single-file HTML exports operate completely offline."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the engine avoid robotic loops and harmonic clashes?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It enforces Berklee's Four-Layer Rule (Foundation, Harmonic Pad, Rhythmic Groove, Lead & Counter-Melody), bar-synced section transitions, Call & Response 4-bar phrasing, layer-aware humanization jitter, and anti-clutter rules above 115 BPM that filter minor-second clashes and cap slow-attack string smearing."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the SATB Opera Choir engine work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The choir layer runs voiceLeadSATB across classical Bass (E2-E4), Tenor (C3-G4), Alto (F3-D5), and Soprano (C4-A5) ranges. It enforces no voice crossing, upper-voice spacing within 12 semitones, at least 5 semitones between Tenor and Bass, contrary outer-voice motion, and transitions from voice_oohs to choir_aahs as energy rises past 0.45."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What licenses apply to the sampled instruments?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Core sampled instruments include SplendidGrandPiano (CC0 / Public Domain), Smolken Double Bass (CC0 1.0), Versilian VCSL percussion and mallets (CC0 1.0), DrumMachine LM-2 (MIT), and MusyngKite / FluidR3_GM (MIT for FluidR3_GM). Users should verify individual Soundfont license terms before commercial release."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
-  <body class="bg-[#0b0c10] text-[#eceef2] antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <body class="bg-[#111110] text-[#F2EFE9] antialiased selection:bg-[#E5A93C]/30 selection:text-[#F2EFE9]">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <noscript>
+      <main style="max-width: 72ch; margin: 3rem auto; padding: 0 1.5rem; font-family: sans-serif; color: #F2EFE9;">
+        <h1>Orchestra Music Engine</h1>
+        <p>
+          Orchestra Music Engine is an offline, 100% API-free Web Audio orchestra and motion-graphic
+          music engine for developers and AI coding agents. It turns a compact ~180-token ScorePlan
+          into deterministic, bar-synced compositions using real sampled instruments cached locally.
+        </p>
+        <h2>3-Row Acoustic Stage</h2>
+        <ul>
+          <li>Front Row (24-26 ms pre-delay): piano, cello, pizzicato, light_perc</li>
+          <li>Mid Row (16 ms pre-delay): full_strings, ostinato_strings, woodwinds</li>
+          <li>Back Row (6-8 ms pre-delay): brass, choir, epic_drums</li>
+        </ul>
+        <h2>Palettes and Presets</h2>
+        <p>
+          Palettes: cinematic_orchestra, modern_tech, indie_editorial, dark_hybrid.
+          Presets: tech_commercial_128, editorial_promo, kinetic_launch, epic_reveal, drama, suspense,
+          fast_action, mystery, emotional_climax.
+        </p>
+        <p>
+          <a href="./studio.html" style="color: #E5A93C;">Open Studio DAW</a> |
+          <a href="https://github.com/aliqatary07-design/orchestra-music-engine" style="color: #E5A93C;">GitHub Repository</a>
+        </p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/landing/main.tsx"></script>
   </body>
 </html>
