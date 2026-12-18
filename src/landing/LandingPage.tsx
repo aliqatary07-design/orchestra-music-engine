@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  Disc3,
   Pause,
   Play,
   Sliders,
@@ -175,9 +174,23 @@ export function LandingPage() {
             href="#top"
             className="flex items-center gap-3 text-sm font-medium tracking-tight text-[#F2EFE9]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#262523] bg-[#171614] text-[#E5A93C]">
-              <Disc3 className="h-4 w-4" />
-            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 64"
+              fill="none"
+              className="h-8 w-8 shrink-0"
+            >
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="#171614" stroke="#2C2A27" strokeWidth="2" />
+              <path d="M12 44C12 32.954 20.954 24 32 24C43.046 24 52 32.954 52 44" stroke="#E5A93C" strokeOpacity="0.35" strokeWidth="2.25" strokeLinecap="round" />
+              <path d="M17.5 44C17.5 35.992 23.992 29.5 32 29.5C40.008 29.5 46.5 35.992 46.5 44" stroke="#E5A93C" strokeOpacity="0.68" strokeWidth="2.25" strokeLinecap="round" />
+              <path d="M23 44C23 39.029 27.029 35 32 35C36.971 35 41 39.029 41 44" stroke="#E5A93C" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="22" y1="47" x2="22" y2="42" stroke="#9E9A91" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="27" y1="47" x2="27" y2="29" stroke="#F2EFE9" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="32" y1="49" x2="32" y2="14" stroke="#E5A93C" strokeWidth="3" strokeLinecap="round" />
+              <line x1="37" y1="47" x2="37" y2="29" stroke="#F2EFE9" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="42" y1="47" x2="42" y2="42" stroke="#9E9A91" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="32" cy="14" r="2.75" fill="#F6C96E" />
+            </svg>
             <span>Orchestra Music Engine</span>
             <span className="hidden rounded-[3px] border border-[#262523] px-1.5 py-0.5 font-mono text-[11px] text-[#9E9A91] sm:inline-block">
               v1.0.0
