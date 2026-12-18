@@ -282,8 +282,10 @@ export function LandingPage() {
             <div className="hero-visual mt-14 overflow-hidden rounded-[6px] border border-[#262523] bg-[#171614]">
               <div className="relative aspect-[21/9] w-full overflow-hidden border-b border-[#262523] bg-[#0b0c10]">
                 <img
-                  src="./assets/hero-banner.jpg"
+                  src="./assets/hero-banner.webp"
                   alt="Orchestra Music Engine acoustic waveform and studio console banner"
+                  fetchPriority="high"
+                  decoding="async"
                   className="h-full w-full object-cover object-center opacity-90"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111110] via-transparent to-transparent opacity-70" />
@@ -429,8 +431,10 @@ export function LandingPage() {
               <div className="lg:col-span-7">
                 <div className="overflow-hidden rounded-[6px] border border-[#262523] bg-[#171614]">
                   <img
-                    src="./assets/stage-3d.jpg"
+                    src="./assets/stage-3d.webp"
                     alt="3D Acoustic Orchestral Stage showing Front, Mid, and Back row depth pre-delay"
+                    loading="lazy"
+                    decoding="async"
                     className="stage-image w-full object-cover will-change-transform"
                   />
                 </div>
