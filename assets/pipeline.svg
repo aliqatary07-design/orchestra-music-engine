@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 140" width="880" height="140">
+  <rect width="880" height="140" rx="10" fill="#0b0c10" stroke="#22252f" stroke-width="1.5"/>
+  <g font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <!-- Step 1 -->
+    <rect x="24" y="34" width="160" height="72" rx="8" fill="#12151e" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="104" y="64" fill="#fbbf24">AI / Preset Plan</text>
+    <text x="104" y="84" fill="#8d95a8" font-size="10" font-weight="400">~180 tokens · 0 API keys</text>
+
+    <!-- Animated Arrow 1 -->
+    <line x1="184" y1="70" x2="236" y2="70" stroke="#33394a" stroke-width="2"/>
+    <circle cx="184" cy="70" r="3.5" fill="#f59e0b">
+      <animate attributeName="cx" values="186;234" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Step 2 -->
+    <rect x="236" y="34" width="175" height="72" rx="8" fill="#12151e" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="323" y="64" fill="#38bdf8">Arranger &amp; SATB</text>
+    <text x="323" y="84" fill="#8d95a8" font-size="10" font-weight="400">Tonal + Harmonic Gravity</text>
+
+    <!-- Animated Arrow 2 -->
+    <line x1="411" y1="70" x2="463" y2="70" stroke="#33394a" stroke-width="2"/>
+    <circle cx="411" cy="70" r="3.5" fill="#38bdf8">
+      <animate attributeName="cx" values="413;461" dur="1.4s" begin="0.35s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Step 3 -->
+    <rect x="463" y="34" width="175" height="72" rx="8" fill="#12151e" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="550" y="64" fill="#c084fc">3D Stage &amp; Mix Bus</text>
+    <text x="550" y="84" fill="#8d95a8" font-size="10" font-weight="400">ER + Hall IR + -1dB Limiter</text>
+
+    <!-- Animated Arrow 3 -->
+    <line x1="638" y1="70" x2="690" y2="70" stroke="#33394a" stroke-width="2"/>
+    <circle cx="638" cy="70" r="3.5" fill="#c084fc">
+      <animate attributeName="cx" values="640;688" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Step 4 -->
+    <rect x="690" y="34" width="166" height="72" rx="8" fill="#12151e" stroke="#10b981" stroke-width="1.5"/>
+    <text x="773" y="64" fill="#34d399">WAV / MP3 / HTML</text>
+    <text x="773" y="84" fill="#8d95a8" font-size="10" font-weight="400">OfflineAudioContext + CLI</text>
+  </g>
+</svg>

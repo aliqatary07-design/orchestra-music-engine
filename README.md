@@ -1,6 +1,54 @@
+<div align="center">
+
+<img src="assets/hero-banner.jpg" alt="Orchestra Music Engine Hero Banner" width="100%" />
+
 # Orchestra Music Engine
 
-Offline, 100% API-free Web Audio orchestra and motion-graphic music engine. Generates realistic, bar-synced, non-robotic background scores as `.wav`/`.mp3` files or self-contained JS snippets for single-file HTML videos.
+**Offline, 100% API-free Web Audio orchestra & motion-graphic music engine for developers and AI coding agents.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
+[![API-Free](https://img.shields.io/badge/API--Free-100%25_Local-10b981?style=for-the-badge)](#)
+[![MCP Ready](https://img.shields.io/badge/MCP-Stdio_Server-38bdf8?style=for-the-badge)](#mcp-server-setup)
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-a855f7?style=for-the-badge)](https://github.com/aliqatary07-design/orchestra-music-engine/releases/tag/v1.0.0)
+
+<br />
+
+<img src="assets/waveform.svg" alt="Animated Audio Waveform" width="85%" />
+
+</div>
+
+---
+
+## Architecture Pipeline
+
+<div align="center">
+  <img src="assets/pipeline.svg" alt="Deterministic Audio Pipeline" width="100%" />
+</div>
+
+Strictly separates **Musical Direction** (a compact ~180-token `ScorePlan` from a coding agent or preset) from **Orchestral Performance** (a deterministic Web Audio engine using real sampled instruments—**zero raw oscillators for musical parts**).
+
+---
+
+## 3D Acoustic Stage & Mastering
+
+<div align="center">
+  <img src="assets/stage-3d.jpg" alt="3D Acoustic Orchestral Stage" width="90%" />
+</div>
+
+- **3-Row Depth Staging:** Front Row (`piano`, `cello`, `pizzicato`, `light_perc` with `24–26ms` pre-delay), Mid Row (`full_strings`, `ostinato_strings`, `woodwinds` at `16ms`), and Back Row (`brass`, `choir`, `epic_drums` at `6–8ms`).
+- **SATB Opera Choir & Harmonic Gravity:** Classical 4-part `Bass / Tenor / Alto / Soprano` voice-leading (`voiceLeadSATB`) with contrary outer-voice motion, no voice crossing, and `voice_oohs` → `choir_aahs` energy transitions.
+- **Per-Bar Expression Swells & Analog Warmth:** Dynamic `expressionGain` bowing/breath swells, Early Reflections tap matrix (`11–31ms`), `tanh` subtle warmth saturation, and `-2.0 dB` brickwall limiting (`<= -1.0 dBTP`).
+
+---
+
+## Demo Tracks (v1.0.0)
+
+Listen directly to tracks rendered 100% locally via `npm run music:render`:
+
+- **Tech & Product Commercial (`128 BPM · Am · modern_tech`):** [01_tech_product_30s.wav](https://github.com/aliqatary07-design/orchestra-music-engine/releases/download/v1.0.0/01_tech_product_30s.wav)
+- **Cinematic Film Trailer + SATB Choir (`96 BPM · Cm · cinematic_orchestra`):** [02_cinematic_trailer_30s.wav](https://github.com/aliqatary07-design/orchestra-music-engine/releases/download/v1.0.0/02_cinematic_trailer_30s.wav)
+
+---
 
 ## Quickstart
 
@@ -8,37 +56,71 @@ Offline, 100% API-free Web Audio orchestra and motion-graphic music engine. Gene
 npm install
 npm run build
 npm run music:render -- --list-presets
-npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --seed 42 --analyze --out test_out/track.wav --embed-js test_out/embed.js
+npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --palette modern_tech --seed 42 --analyze --out test_out/track.wav --embed-js test_out/embed.js
 ```
+
+### Launch Studio DAW UI
+
+```bash
+npm run dev
+```
+
+---
+
+## Sound Palettes & Presets
+
+| Palette (`--palette`) | Signature Timbres | Best For |
+|---|---|---|
+| `cinematic_orchestra` | `SplendidGrandPiano`, `Smolken` Double Bass, `MusyngKite` Strings/Brass/Choir, `Versilian` Drums | Film trailers, reveals, emotional drama |
+| `modern_tech` | `WurlitzerEP200`, `synth_bass_2`, `Versilian` Marimba, `DrumMachine LM-2` | SaaS ads, product launches, motion graphics |
+| `indie_editorial` | `CP80` Electric Piano, `Smolken` Pizzicato, `orchestral_harp`, `oboe` | Minimalist promos, brand stories, documentaries |
+| `dark_hybrid` | `Mellotron 8VOICE CHOIR`, `synth_bass_2`, `cello`, `french_horn`, `Versilian` Timpani | Thrillers, mystery, dark tension |
+
+**Built-in Presets (`--preset`):** `tech_commercial_128` · `editorial_promo` · `kinetic_launch` · `suspense` · `drama` · `epic_reveal` · `fast_action` · `mystery` · `emotional_climax`
+
+---
 
 ## CLI Flags (`npm run music:render`)
 
-- `--preset <id>`: `tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `suspense`, `drama`, `epic_reveal`, `fast_action`, `mystery`, `emotional_climax`
-- `--palette <id>`: `cinematic_orchestra` (default), `modern_tech`, `indie_editorial`, `dark_hybrid`
-- `--duration <sec>` (`15-180`), `--bpm <num>` (`60-150`), `--key <str>`, `--mood <str>`, `--seed <int>`
+- `--preset <id>` / `--plan <json>` / `--plan-file <path>`
+- `--palette <id>`: `cinematic_orchestra` | `modern_tech` | `indie_editorial` | `dark_hybrid`
+- `--duration <sec>` (`15–180`), `--bpm <num>` (`60–150`), `--key <str>`, `--mood <str>`, `--seed <int>`
 - `--reverb <0..1>`, `--humanize <0..1>`, `--tail <sec>`
 - `--format <wav|mp3>` (uses `ffmpeg` if on `PATH`; falls back to WAV gracefully)
 - `--out <path>`, `--embed-js <path>`, `--stems [dir]`, `--analyze`, `--list-presets`
 
-## Cross-Platform Setup & Reliability
-- If `dist/headless.html` is missing on a fresh clone, `music:render` automatically runs `npm run build` once.
-- `tools/renderHeadless.mjs` uses Playwright's Chromium if installed, or automatically falls back to system Chrome/Edge on Windows, macOS, and Linux.
-- External Soundfont requests are cached under `.cache/soundfonts/` (gitignored) with automatic fallback to `MusyngKite` / `FluidR3_GM` if any remote host times out.
-- See [MUSICAL_RULES.md](MUSICAL_RULES.md) for the orchestration, SATB vocal, and anti-clutter rules.
+---
 
-## Sample Libraries, Licenses & Cache
+## MCP Server Setup
 
-All musical instruments use real sampled audio (zero raw oscillators for musical parts). Fetched samples are cached locally under `.cache/soundfonts/` (typically ~15-40 MB across active patches):
+Add to Claude Code, Antigravity, or Codex MCP settings (`npm run music:mcp`):
+
+```json
+{
+  "mcpServers": {
+    "orchestra-music-engine": {
+      "command": "node",
+      "args": ["tools/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+---
+
+## Sample Libraries, Licenses & Verification
+
+All musical instruments use real sampled audio cached locally under `.cache/soundfonts/`:
 
 - **Grand Piano:** `SplendidGrandPiano` (CC0 / Public Domain)
-- **Double Bass (Drone):** `Smolken` Double Bass Arco (CC0 1.0)
-- **Mallet / Percussion:** `Versilian` VCSL Marimba, Bass Drum 1, Timpani 1 (CC0 1.0) & `DrumMachine` LM-2 (MIT / Open Sample Pack)
-- **Strings & Brass:** `MusyngKite` / `FluidR3_GM` (MIT for `FluidR3_GM`; verify Soundfont license terms for commercial distribution)
-
-## Verification
+- **Double Bass:** `Smolken` Arco & Pizzicato (CC0 1.0)
+- **Mallet & Percussion:** `Versilian` VCSL (CC0 1.0) & `DrumMachine` LM-2 (MIT / Open Sample Pack)
+- **Strings, Brass, Choir & Winds:** `MusyngKite` / `FluidR3_GM` (MIT for `FluidR3_GM`) & `Mellotron`
 
 ```bash
 npm run build
 npm run lint
 node verify_engine.mjs
 ```
+
+See [MUSICAL_RULES.md](MUSICAL_RULES.md) for the complete orchestration, SATB vocal, and anti-clutter rules.
