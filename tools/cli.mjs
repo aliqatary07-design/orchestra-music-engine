@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { build as esbuild } from "esbuild";
 import { analyzeWavFile } from "./analyzeWav.mjs";
 import { renderBatchHeadless, renderScoreHeadless } from "./renderHeadless.mjs";
 import {
@@ -139,6 +141,45 @@ async function main() {
         const kept = sec.layers.filter((l) => !banned.has(l));
         return { ...sec, layers: kept.length > 0 ? kept : [sec.layers[0]] };
       });
+    }
+  }
+
+  // Optional --midi <path.mid> (instant multi-track SMF Format 1 export for Spitfire LABS / Kontakt / DiffSinger / DAWs)
+  let midiPath = null;
+  if (args.midi) {
+    midiPath = path.resolve(
+      typeof args.midi === "string"
+        ? args.midi
+        : path.join("test_out", `${scorePlan.title.replace(/[^a-z0-9_-]+/gi, "_")}.mid`)
+    );
+    const tmpMod = path.join(os.tmpdir(), "musicmaker-midi-export.mjs");
+    await esbuild({
+      stdin: {
+        contents: `
+          export { arrangeScore } from "./src/engine/arranger.ts";
+          export { humanizeScore } from "./src/engine/humanizer.ts";
+          export { exportScoreToMidi } from "./src/engine/midiExporter.ts";
+        `,
+        resolveDir: process.cwd(),
+        loader: "ts",
+      },
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      outfile: tmpMod,
+      logLevel: "silent",
+    });
+    const mod = await import(`file://${tmpMod.replace(/\\/g, "/")}`);
+    const arranged = mod.arrangeScore(scorePlan, null, seed);
+    const humanized = mod.humanizeScore(arranged, humanization, seed);
+    const midiBytes = mod.exportScoreToMidi(humanized);
+    fs.mkdirSync(path.dirname(midiPath), { recursive: true });
+    fs.writeFileSync(midiPath, midiBytes);
+    if (args["midi-only"]) {
+      process.stdout.write(
+        `${JSON.stringify({ midiPath, bytes: midiBytes.byteLength, notes: humanized.notes.length, title: scorePlan.title }, null, 2)}\n`
+      );
+      return;
     }
   }
 
@@ -318,6 +359,7 @@ async function main() {
     presetOrMood: args.preset || scorePlan.mood,
     embedJsPath,
     ...(stemsDir ? { stemsDir } : {}),
+    ...(midiPath ? { midiPath } : {}),
     ...(analysis ? { analysis } : {}),
     ...(autoTuneReport ? { autoTuneReport } : {}),
   };

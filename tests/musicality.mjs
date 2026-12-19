@@ -15,6 +15,7 @@ await build({
       export { arrangeScore } from "./src/engine/arranger.ts";
       export { humanizeScore } from "./src/engine/humanizer.ts";
       export { sanitizeScorePlan } from "./src/engine/validator.ts";
+      export { exportScoreToMidi } from "./src/engine/midiExporter.ts";
       export {
         parseStructureTags,
         extendScorePlan,
@@ -36,6 +37,7 @@ const {
   arrangeScore,
   humanizeScore,
   sanitizeScorePlan,
+  exportScoreToMidi,
   parseStructureTags,
   extendScorePlan,
   replaceScoreSection,
@@ -128,3 +130,17 @@ for (const s of excluded.timeline) {
   }
 }
 console.log("PASS  scoreEditor helpers (tags, extend, replace, exclude).");
+
+// Test Standard MIDI File (SMF Format 1) export
+const midiScore = humanizeScore(arrangeScore(taggedPlan, null, 42), 0.85, 42);
+const midiBytes = exportScoreToMidi(midiScore);
+assert.ok(midiBytes.byteLength > 100, "MIDI output too small");
+assert.equal(
+  String.fromCharCode(midiBytes[0], midiBytes[1], midiBytes[2], midiBytes[3]),
+  "MThd",
+  "MIDI missing MThd header"
+);
+assert.equal(midiBytes[9], 1, "MIDI format must be SMF Format 1");
+const numTracks = (midiBytes[10] << 8) | midiBytes[11];
+assert.ok(numTracks >= 3, `Expected >= 3 MIDI tracks, got ${numTracks}`);
+console.log(`PASS  midiExporter SMF-1 (${midiBytes.byteLength} bytes, ${numTracks} tracks).`);

@@ -6,25 +6,28 @@
 - Studio DAW: https://aliqatary07-design.github.io/orchestra-music-engine/studio.html
 - Repository: https://github.com/aliqatary07-design/orchestra-music-engine
 - Schema: ScorePlan.schema.json
-- Release: v1.0.0 (MIT License)
-- Last Updated: 2026-12-18
+- Release: v2.0 / v3.0 (MIT License)
+- Last Updated: 2026-12-19
 
 ## Core Architecture
-Orchestra Music Engine separates Musical Direction (a compact ~180-token ScorePlan JSON) from Orchestral Performance (a deterministic Web Audio engine using real sampled instruments—zero raw oscillators for musical parts).
+Orchestra Music Engine separates Musical Direction (a compact ScorePlan JSON) from Orchestral Performance (a deterministic Web Audio engine using real sampled instruments—zero raw oscillators for musical parts).
 
-- Tempo range: 60–150 BPM
-- Duration range: 15–180 seconds
-- Mastering: Early Reflections (11–31 ms), per-bar expressionGain swells, tanh analog warmth, -2.0 dB brickwall limiter (<= -1.0 dBTP)
-- 3-Row Depth Staging:
-  - Front Row (24–26 ms): piano, cello, pizzicato, light_perc
-  - Mid Row (16 ms): full_strings, ostinato_strings, woodwinds
-  - Back Row (6–8 ms): brass, choir, epic_drums
-- SATB Choir (`voiceLeadSATB`): Bass (E2–E4), Tenor (C3–G4), Alto (F3–D5), Soprano (C4–A5), no voice crossing, contrary outer-voice motion, `voice_oohs` -> `choir_aahs` transition at energy >= 0.45.
+- Tempo range: 60–150 BPM | Duration range: 15–180 seconds
+- Supported Meters: `4/4`, `3/4`, `6/8`, `5/4`, `10/8`
+- Forms: `loop`, `theme_variations`, `arch_build` (with climax modulation), `rondo_suspense`
+- Eastern/Modal Support: `maqam` (`hijaz`, `nahawand`, `kurd`, `double_harmonic`), `easternRhythm` (`maqsum`, `saidi`, `ayoub`, `samai_10_8`)
+- Acoustic Spaces (IR): `dry_studio`, `chamber_hall`, `opera_hall`, `grand_cathedral` (supports real `.wav` IR overrides in `public/ir/<space>.wav`)
+- Mastering: 3-row depth staging, Early Reflections (11–31 ms), CC1/CC11 hairpins, `tanh` warmth + soft safety clipper (`<= 0.94` ceiling), per-section `entryStyle` (`auto`, `fade`, `immediate`, `marcato`, `swell`) & `exitStyle` (`auto`, `fade`, `ring`, `cut`)
+- Living 4-Bus Stereo Choir (`choirEngine.ts` + `choirFormant.ts`): `choir_bass` (`-0.14`), `choir_tenor` (`+0.26`), `choir_alto` (`-0.38`), `choir_soprano` (`+0.44`), F1/F2 vowel-formant morphing (`ooh`/`oh`/`ah`/`eh`/`ee`), styles (`epic_satb`, `viking_war`, `eastern`, `sacred`, `whisper`, `chant`), gender groupings (`mixed`, `male_only`, `female_only`, `call_response`), consonant chord-locked melody.
+- Extra Modules: `sceneCompiler.ts` (video cuts -> ScorePlan), `scoreEditor.ts` (`parseStructureTags`, `extendScorePlan`, `replaceScoreSection`, `applyExcludeLayers`), `midiExporter.ts` (multi-track SMF Format 1).
 
-## Sound Palettes & Presets
+## Sound Palettes & Presets (18)
 - Palettes: `cinematic_orchestra`, `modern_tech`, `indie_editorial`, `dark_hybrid`
-- Presets: `tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `epic_reveal`, `drama`, `suspense`, `fast_action`, `mystery`, `emotional_climax`
+- Presets: `tech_commercial_128`, `editorial_promo`, `kinetic_launch`, `minimalist_doc`, `suspense`, `drama`, `epic_reveal`, `fast_action`, `mystery`, `emotional_climax`, `nordic_noir`, `heroic_overture`, `pharaohs_parade`, `blue_elephant_thriller`, `lacrimosa_elegy`, `cinematic_waltz`, `nocturne_solo`, `interstellar_organ`
 
-## CLI & MCP Usage
-- CLI: `npm run music:render -- --preset tech_commercial_128 --duration 16 --bpm 128 --out test_out/track.wav --embed-js test_out/embed.js`
+## CLI, Tools & MCP Usage
+- CLI render: `npm run music:render -- --preset pharaohs_parade --duration 30 --out test_out/track.wav --embed-js test_out/embed.js`
+- Extra CLI flags: `--scenes <file.json>`, `--exclude <l1,l2>`, `--takes <1..5>`, `--stems <dir>`, `--midi <path.mid>`, `--midi-only`, `--auto-tune`
+- Python DSP Tools: `tools/analyze_audio.py`, `tools/extract_style.py`, `tools/import_motif.py`
+- Regression Tests: `node tests/musicality.mjs`
 - MCP: `npm run music:mcp` (`list_presets`, `generate_music`)

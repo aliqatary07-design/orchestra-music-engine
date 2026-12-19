@@ -363,6 +363,31 @@ export function createConcertHallIR(
 }
 
 /**
+ * Attempt to load a real recorded CC0/custom hall Impulse Response WAV from /ir/<space>.wav.
+ * Safely falls back to the procedural concert hall IR if the file is absent or fails to decode.
+ */
+export async function loadCustomHallIR(
+  context: BaseAudioContext,
+  graph: OrchestralGraph,
+  acousticSpace: AcousticSpaceType = "opera_hall",
+  basePath = "/ir"
+): Promise<boolean> {
+  if (typeof fetch !== "function") return false;
+  const url = `${basePath.replace(/\/$/, "")}/${acousticSpace}.wav`;
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return false;
+    const arrayBuf = await resp.arrayBuffer();
+    if (arrayBuf.byteLength < 1024) return false;
+    const decoded = await context.decodeAudioData(arrayBuf.slice(0));
+    graph.convolver.buffer = decoded;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Build the complete orchestral routing graph with HPF, De-Harshing EQ,
  * Dark Concert Hall Reverb, Glue Compression, and -1 dBTP Brickwall Limiter.
  */

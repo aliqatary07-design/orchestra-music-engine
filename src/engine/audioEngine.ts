@@ -3,6 +3,7 @@ import { arrangeScore } from "./arranger";
 import {
   applyMixerToGraph,
   createOrchestralGraph,
+  loadCustomHallIR,
   scheduleLayerAutomation,
   scheduleTransitionCues,
   type OrchestralGraph,
@@ -79,6 +80,11 @@ export class OrchestraAudioEngine {
         true,
         "cinematic_orchestra",
         acousticSpace
+      );
+      void loadCustomHallIR(
+        this.context,
+        this.graph,
+        acousticSpace ?? "opera_hall"
       );
     }
 

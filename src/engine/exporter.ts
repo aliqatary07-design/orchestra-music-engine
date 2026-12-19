@@ -3,6 +3,7 @@ import { arrangeScore } from "./arranger";
 import {
   applyMixerToGraph,
   createOrchestralGraph,
+  loadCustomHallIR,
   scheduleLayerAutomation,
   scheduleTransitionCues,
 } from "./audioGraph";
@@ -67,6 +68,14 @@ export async function exportScoreToWavWithStats(
     false,
     palette,
     plan.acousticSpace
+  );
+  await loadCustomHallIR(
+    offlineCtx,
+    graph,
+    plan.acousticSpace ??
+      (palette === "modern_tech" || palette === "indie_editorial"
+        ? "chamber_hall"
+        : "opera_hall")
   );
   applyMixerToGraph(graph, mixer);
 
